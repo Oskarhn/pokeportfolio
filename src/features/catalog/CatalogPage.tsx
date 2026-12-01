@@ -11,7 +11,11 @@ import {
   type CatalogSet,
 } from '../../data/catalog'
 import { getFavoritedCardIds } from '../../data/collection'
-import { searchPrices, summarizeCardPricing, SEARCH_PRICES_MAX_CARD_IDS } from '../../data/pricing'
+import {
+  fetchCatalogPrices,
+  summarizeCardPricing,
+  SEARCH_PRICES_MAX_CARD_IDS,
+} from '../../data/pricing'
 import { getMyProfile } from '../../data/profile'
 import {
   createCustomSealedProduct,
@@ -162,8 +166,7 @@ export function CatalogPage() {
   // Batched real prices on result tiles (M9.1 prompt §5-11): one bounded search-prices request per
   // <=20-card page, never one per tile — chunked by the endpoint's own contract
   // (SEARCH_PRICES_MAX_CARD_IDS) and cached by TanStack Query per exact chunk of ids, so paging
-  // forward never re-requests a batch already fetched. A pricing failure degrades to "—" per card
-  // (searchPrices already swallows its own errors) and never blocks the catalog grid itself.
+  // forward never re-requests a batch already fetched.
   const profile = useQuery({ queryKey: ['my-profile'], queryFn: getMyProfile })
   const useEuPricing = profile.data?.useEuPricing ?? true
   const cardIdChunks = useMemo(() => {
@@ -177,10 +180,19 @@ export function CatalogPage() {
   const priceBatches = useQueries({
     queries: cardIdChunks.map((chunk) => ({
       queryKey: ['catalog-search-prices', chunk, useEuPricing],
-      queryFn: () => searchPrices(chunk, useEuPricing),
+      queryFn: () => fetchCatalogPrices(chunk, useEuPricing),
+      retry: false,
       staleTime: 5 * 60 * 1000,
     })),
   })
+  const priceStateByCard = new Map<string, 'loading' | 'unavailable' | 'settled'>()
+  for (const [index, chunk] of cardIdChunks.entries()) {
+    const batch = priceBatches[index]
+    const state =
+      batch?.isFetching || batch?.isPending ? 'loading' : batch?.isError ? 'unavailable' : 'settled'
+    for (const cardId of chunk) priceStateByCard.set(cardId, state)
+  }
+  const failedPriceBatches = priceBatches.filter((batch) => batch.isError && !batch.isFetching)
   const priceSummaryByCard = useMemo(() => {
     const flat = priceBatches.flatMap((batch) => (batch.data ? [...batch.data.values()] : []))
     return summarizeCardPricing(flat)
@@ -472,12 +484,27 @@ export function CatalogPage() {
         </div>
       ) : (
         <>
+          {failedPriceBatches.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+              <p role="status">Some market prices could not be loaded.</p>
+              <button
+                type="button"
+                className="px-2 py-1 text-sky-400 underline"
+                onClick={() => {
+                  for (const batch of failedPriceBatches) void batch.refetch()
+                }}
+              >
+                Retry market prices
+              </button>
+            </div>
+          ) : null}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {cardResults.map((card) => (
               <CardResultCard
                 key={card.cardId}
                 card={card}
                 priceSummary={priceSummaryByCard.get(card.cardId)}
+                priceState={priceStateByCard.get(card.cardId)}
               />
             ))}
           </div>
