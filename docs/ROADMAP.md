@@ -1,11 +1,6 @@
 # Roadmap
 
-Ordered by dependency, not by time. No date estimates.
-
-Status: **Done** · **In progress** · **Planned** · **Deferred**
-
-Scope is frozen — see [PLANNING_FREEZE.md](PLANNING_FREEZE.md). Milestones may be resequenced on
-dependency grounds; scope may not be widened without reopening the freeze.
+The roadmap follows dependencies. It records whether work is **Done**, **In progress**, **Planned** or **Deferred**. Milestones can move when a dependency changes. A wider scope requires reopening the [planning freeze](PLANNING_FREEZE.md) through the documented process. Check [the handover](../HANDOVER.md) before treating a milestone as deployed.
 
 ---
 

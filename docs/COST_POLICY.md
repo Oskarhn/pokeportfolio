@@ -1,7 +1,6 @@
 # Cost Policy
 
-Canonical constraint document. Overrides convenience, and overrides any prior architectural
-preference that conflicts with it.
+Check this policy before picking a provider, enabling billing or adding a dependency with a paid tier. The budget and approval rules take precedence when an architectural preference would add cost.
 
 ---
 

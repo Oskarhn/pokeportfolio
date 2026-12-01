@@ -1,10 +1,6 @@
 # M15 source provenance matrix
 
-Standalone reference for what happened to each intended behaviour across the M15 scanner/finance
-integration chain (P106 → P108 → P109 → P110 → P111 → P112). Coverage of this already exists,
-distributed across HANDOVER.md's P111 section and the DECISIONS.md entries themselves; this file
-exists so it can be checked in one place and machine-verified (see
-`tests/config/m15-source-provenance.test.ts`) rather than reconstructed from memory.
+This matrix traces scanner and finance behaviour through P106, P108, P109, P110, P111 and P112. Use it to see where a change landed and why it was kept, replaced or deferred. The test at `tests/config/m15-source-provenance.test.ts` checks the record against the source.
 
 Status values: **PRESENT** (shipped as originally designed), **SUPERSEDED** (a later source
 replaced it with different behaviour — the original is gone on purpose), **RENUMBERED** (the

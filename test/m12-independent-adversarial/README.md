@@ -1,10 +1,6 @@
 # M12 Independent Adversarial Contract Suite
 
-An independent test/audit package for the M12 Dashboard milestone. It was written against the
-**documented contract only** - DATA_MODEL.md §6, FINANCIAL_MODEL.md §3/§6/§8, UX_FLOWS.md F10,
-TESTING.md §3, SECURITY.md and the M12 adversarial brief - without inspecting the implementation
-branch, its commits or its code. It is designed to be applied against that branch later; nothing
-in here is shaped around any implementation detail that is not already canonical documentation.
+This suite tests the M12 dashboard contract independently of its original implementation. It was written from the data model §6, financial model §§3, 6 and 8, user flow F10, testing §3, the security model and the M12 brief. Use it to check the dashboard behaviour described below against a local test stack.
 
 ## What it asserts
 

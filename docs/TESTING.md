@@ -1,9 +1,15 @@
 # Testing Strategy
 
-Written before implementation so that autonomous work has a target rather than a retrofit.
+Choose the test suite based on what the change affects. Money and ownership changes must pass both the financial and authorization suites. Tests that create or delete users and rows run on a verified local stack. [Section 9.1](#91-destructive-suites-only-run-against-a-local-stack-p203) explains how the test runners reject hosted targets.
 
-Two suites are **mandatory gates**: the financial suite and the authorization suite. A milestone
-that touches money or ownership is not complete until both pass.
+| Change | Start with |
+| --- | --- |
+| TypeScript logic and configuration | `pnpm test` and the [test layers](#1-layers) |
+| Money, lots or ownership | [Financial](#2-financial-suite--mandatory), [ownership](#3-ownership-timeline-tests) and [authorization](#4-authorization-suite--mandatory) |
+| SQL and database functions | [Database tests](#5-database-tests) against a [local stack](#91-destructive-suites-only-run-against-a-local-stack-p203) |
+| Browser flow | [End-to-end tests](#6-e2e) |
+| Camera or phone-specific behaviour | [Real-device checks](#8-real-device-checks) |
+| Pull request or deployment | [CI](#10-ci) and the [release checklist](release/PRODUCTION_RELEASE_CHECKLIST.md) |
 
 ---
 

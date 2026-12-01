@@ -1,26 +1,21 @@
 # Project Instructions
 
-Instructions for Claude Code sessions working in this repository. Project-specific; the user's
-global instructions still apply.
+Project rules for Claude Code sessions in this repository. The user's global instructions apply as well.
 
 ---
 
 ## Start every session
 
-1. Read [HANDOVER.md](HANDOVER.md) in full. It is the current-state document and takes
-   precedence over assumptions carried from anywhere else.
-2. Read [docs/PROJECT_STATE.json](docs/PROJECT_STATE.json) for machine-readable pointers
-   (released SHA, local candidate SHAs, migration counts) — cross-check against HANDOVER.md.
-3. Read only the canonical docs relevant to the task at hand (HANDOVER.md §16 has the map). Do
-   not load all of `docs/`.
-4. Run `git status` and `git log --oneline -10`.
-5. Do not redo work marked complete in HANDOVER.
-6. Never ask the user to re-explain the project. Reconstruct state from the repository.
+1. Read [HANDOVER.md](HANDOVER.md) in full and check
+   [PROJECT_STATE.json](docs/PROJECT_STATE.json) for recorded SHAs and migration counts.
+2. Run `git status` and `git log --oneline -10`. Confirm the checkout before using any status note.
+3. Find the canonical document for your task in the [documentation index](docs/README.md).
+   Handover §16 lists which file owns each topic.
+4. Use the records to identify completed work and avoid asking the owner to reconstruct it.
 
-**Do not infer current project state from `docs/handover/archive/`.** Search it only when you
-need historical narrative or "why" context. It holds superseded material by design (see
-`docs/handover/README.md` and `docs/handover/STATE_RECONCILIATION.md`); if it disagrees with
-HANDOVER.md or PROJECT_STATE.json, those two win, always.
+The [handover archive](docs/handover/README.md) records earlier project states. Where it conflicts
+with current records, use `HANDOVER.md` and `PROJECT_STATE.json`. The
+[reconciliation notes](docs/handover/STATE_RECONCILIATION.md) document known discrepancies.
 
 ## Planning is frozen
 

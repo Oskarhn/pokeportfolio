@@ -1,152 +1,71 @@
 # PokePortfolio
 
-A private Pokémon TCG collection and financial tracking application.
+PokePortfolio keeps a Pokémon TCG collection and its spending records together. Track raw cards,
+graded cards and sealed products. Record what each purchase cost, which copy you sold and where a
+card came from after opening a pack or box.
 
-**Status:** Planning frozen. M1 (scaffold), M2 (financial domain core) and M3 (database,
-migrations, RLS) are complete. M4 (auth and invitations) is next — no user-facing screens yet.
-See [HANDOVER.md](HANDOVER.md), [PLANNING_FREEZE.md](docs/PLANNING_FREEZE.md) and
-[ROADMAP.md](docs/ROADMAP.md).
+The web app runs in a desktop browser or as an installed PWA on a phone. The repository also
+contains a React Native app built with Expo. Android builds have been tested on an emulator.
+For the recorded production version and the status of the native builds, see the
+[project handover](HANDOVER.md).
 
-> Working name. Not final branding.
+## Screens from the app
 
----
+<a href="docs/mobile/p178-screenshots/02-collection-unpriced.png"><img src="docs/mobile/p178-screenshots/02-collection-unpriced.png" alt="Android collection with unpriced holdings and an unavailable collection total" width="220"></a>
+<a href="docs/mobile/p178-screenshots/06-price-check-confirmed.png"><img src="docs/mobile/p178-screenshots/06-price-check-confirmed.png" alt="Android Price Check with the printing confirmed and provider prices unavailable" width="220"></a>
 
-## What it is
+These Android test captures use synthetic holdings. The [screen gallery](docs/SCREENSHOTS.md)
+explains the states shown here and includes search and card detail.
 
-Most collection apps tell you what your cards are worth. Most spending trackers do not
-understand that a booster box turns into cards. This one does both, and keeps the accounting
-correct while items move between states.
+## How the numbers work
 
-The organising idea: **money and things have separate lifecycles.** An Elite Trainer Box costing
-799 NOK becomes nine packs which become ninety cards. The 799 NOK does not disappear when the
-box is opened, does not get silently reallocated across the cards, and does not become ninety
-cost bases. It stays recorded as money spent, and the cards it produced are tracked with their
-provenance intact.
+Buying an Elite Trainer Box for 799 NOK adds 799 NOK to the spending ledger. Opening the box keeps
+that expense in the ledger and records where the resulting cards came from. The app can compare
+the value of the contents with the cost of the opening where there is enough data. It does not
+invent a purchase price for each pull.
 
-That single constraint drives most of the design: a permanent purchase ledger, lot-level cost
-basis, opening-scoped return rather than fabricated per-card ROI, and a rule that absent data is
-displayed as absent rather than guessed.
+A card with no usable price still belongs in the collection, including ordinary cards and duplicates.
+A missing price is shown as unavailable. Actual zero amounts remain zero. Monetary amounts use
+integer minor units and an explicit currency. The [financial model](docs/FINANCIAL_MODEL.md)
+explains cost basis, rounding, FX, sales and what each figure means.
 
-## What it answers
+## Run the web app locally
 
-- What is the collection worth, and how has that changed?
-- What has this hobby actually cost, separating collectibles from accessories?
-- What came back through sales, and what was the real result?
-- Did opening that box pay off — and how incomplete is that answer?
-- Which specific copy of a duplicate did I sell, and at what cost basis?
-- Did grading that card make money?
+Use Node.js 24.19.0 or newer, the pnpm version pinned in
+[package.json](package.json) and Docker for the local Supabase stack.
 
-## Deliberately not
-
-Tax reporting. Deck building. A marketplace. Social features. Public signup. Price predictions
-or buy/sell signals. Games other than Pokémon.
-
----
-
-## Design principles
-
-**Absent data is displayed as absent.** No backfilled price history from today's prices. No
-condition multipliers invented to look precise. No raw-card price standing in for a graded card.
-No cost basis of zero on a pulled card implying infinite return. A missing cost, a missing price
-and a missing result each have their own representation, and none of them is `0`.
-
-**Every card counts.** Basic Energy, commons, duplicates and cards with no market price are
-ordinary inventory, not noise to be aggregated away. A collection is not "the valuable cards plus
-a number". Organisation and filtering keep ten thousand cards navigable; discarding information
-would not.
-
-**Money is never a float.** Integer minor units with an explicit currency code. Allocation uses
-largest-remainder rounding so parts sum exactly to the whole.
-
-**Provenance is reachable.** Every value carries its source, source currency, exchange rate and
-timestamp. Every number can be traced to the transaction that produced it.
-
-**Terminology means what it says.** "Overall position" is not called profit. An unrealized
-result is only reported where a defensible cost basis exists.
-
----
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| Frontend | Vite · React 19 · TypeScript strict · TanStack Router + Query |
-| UI | Tailwind CSS v4 · shadcn/ui on Base UI · `lightweight-charts` |
-| Backend | Supabase — PostgreSQL with RLS, Auth, Edge Functions, `pg_cron` |
-| Auth | Email + password, invite-only, enforced server-side |
-| Data | TCGdex (catalog, images, Cardmarket/TCGplayer prices) · Norges Bank (FX) |
-| Hosting | Cloudflare Pages |
-| Testing | Vitest · fast-check · Playwright |
-
-Reasoning for each in [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [DECISIONS.md](docs/DECISIONS.md).
-
-## Platforms
-
-iPhone as an installed PWA is the primary target. Android from the same codebase. Desktop
-browser is first-class for bulk work and analysis. Native clients are not built, but the backend
-is directly reusable by one.
-
----
-
-## Local development
-
-Requires Node 24 LTS and pnpm. Full setup, commands and migration rules in
-[DEVELOPMENT.md](docs/DEVELOPMENT.md).
-
-```bash
+```sh
 corepack enable
-pnpm install
-cp .env.example .env.local   # then fill in from the Supabase dashboard
-pnpm dev
+pnpm install --frozen-lockfile
+pnpm db:start
+pnpm exec supabase status -o env
 ```
 
-Environment variables are documented by name in [.env.example](.env.example). No secret is ever
-committed to this repository.
+Copy [.env.example](.env.example) to `.env.local`. Set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY` using the local stack's API URL and publishable key. Then run
+`pnpm dev`. Stop the local stack with `pnpm db:stop` when you finish.
 
----
+The [development guide](docs/DEVELOPMENT.md#2-first-time-setup) covers Windows setup and the test
+environment. Follow the [administrator setup](docs/DEVELOPMENT.md#7-bootstrapping-the-first-administrator)
+to try the invite flow. The [native development guide](apps/mobile-spike/README.md) has separate
+instructions for Expo and device builds.
 
-## Documentation
+## Find the right document
 
-| Document | Purpose |
-|---|---|
-| [HANDOVER.md](HANDOVER.md) | Current state — read this first |
-| [PLANNING_FREEZE.md](docs/PLANNING_FREEZE.md) | The frozen scope and semantics |
-| [COST_POLICY.md](docs/COST_POLICY.md) | Zero-cost constraint and verified service matrix |
-| [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) | What the product does |
-| [FINANCIAL_MODEL.md](docs/FINANCIAL_MODEL.md) | Every formula and invariant, with worked examples |
-| [DATA_MODEL.md](docs/DATA_MODEL.md) | Schema, ownership, lifecycle |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack and rationale |
-| [SECURITY.md](docs/SECURITY.md) | Trust boundaries, RLS, invitations |
-| [TESTING.md](docs/TESTING.md) | Strategy and mandatory gates |
-| [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Environment and commands |
-| [GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Branch, PR, CI and release conventions |
-| [ROADMAP.md](docs/ROADMAP.md) | Phases and completion gates |
-| [DECISIONS.md](docs/DECISIONS.md) | Decisions expensive to reverse |
-| [RESEARCH.md](docs/RESEARCH.md) | Findings, sources, open uncertainties |
-| [API_SOURCES.md](docs/API_SOURCES.md) | External services and their terms |
-| [UX_FLOWS.md](docs/UX_FLOWS.md) | Workflow behaviour |
-| [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Visual direction |
-| [SCANNER_RESEARCH.md](docs/SCANNER_RESEARCH.md) | Scanner feasibility |
-| [PROJECT_JOURNAL.md](docs/PROJECT_JOURNAL.md) | Problems solved and why |
-| [BACKLOG.md](docs/BACKLOG.md) | Unscheduled work, and what was rejected |
+| I want to… | Start here |
+| --- | --- |
+| Understand the features and boundaries | [Product specification](docs/PRODUCT_SPEC.md) and [user flows](docs/UX_FLOWS.md) |
+| Understand an amount in the app | [Financial model and worked examples](docs/FINANCIAL_MODEL.md) |
+| Run the project or change code | [Development](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md) and [testing](docs/TESTING.md) |
+| See what has shipped | [Handover](HANDOVER.md) and [release records](docs/release/README.md) |
+| Find a design, decision or runbook | [Documentation index](docs/README.md) |
 
----
+## Privacy and sources
 
-## Privacy
+The hosted app requires an invitation. PostgreSQL row-level security isolates each user's records.
+Application administrators manage invitations. The operator still has infrastructure-level database
+access. See the [security model](docs/SECURITY.md) for the full boundary.
 
-This is a private, invite-only application. There is no public signup. Each user's collection
-and financial records are isolated at the database level by row-level security, verified by
-automated tests. The administrator can manage invitations but has no application-level access to
-another user's data.
-
-Anyone invited should understand that whoever operates the deployment has infrastructure-level
-database access. That is inherent to self-hosting and is stated rather than papered over.
-
-## Attribution
-
-Unofficial and unaffiliated with The Pokémon Company, Nintendo, Creatures Inc. or GAME FREAK.
-No official logos or brand assets are used as application branding.
-
-Card data and images: [TCGdex](https://tcgdex.dev). Market price data originates from Cardmarket
-and TCGplayer. Exchange rates: [Norges Bank](https://www.norges-bank.no). Licensing detail and
-open questions in [API_SOURCES.md](docs/API_SOURCES.md).
+PokePortfolio is an unofficial project and is unaffiliated with The Pokémon Company, Nintendo,
+Creatures Inc. and GAME FREAK. The app uses its own branding. The repository documents the [catalogue, artwork, pricing and exchange
+rate sources](docs/API_SOURCES.md), including TCGdex, Cardmarket, TCGplayer and Norges Bank.

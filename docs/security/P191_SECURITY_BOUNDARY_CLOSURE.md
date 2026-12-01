@@ -1,8 +1,6 @@
 # P191 — Security boundary closure (P130-13, -14, -20, -26, -29, -30, -36, -09)
 
-Development RC only (PR #113). Nothing here is merged to `main`, deployed, or applied to the hosted
-project. Three new migrations (`20261002140000`, `…0010`, `…0020`; 114 in the tree) are an owner-gated
-release step like every other unreleased migration. Decision record: DECISIONS.md D-191.
+P191 added a ledger write gate, sealed-product ownership enforcement and a privilege baseline. The review below describes the P190 development candidate in PR #113 and the 114 migrations it carried at that point. P194 later integrated the candidate. P197 applied the [backend migrations](../release/P197_PRODUCTION_BACKEND_ROLLOUT.md). D-191 records the decision.
 
 | Item | Status | One line |
 |---|---|---|

@@ -1,10 +1,6 @@
 # Changelog
 
-Notable changes, newest first. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
-
-This file records **what changed**. [HANDOVER.md](HANDOVER.md) records **current state**, and
-[docs/PROJECT_JOURNAL.md](docs/PROJECT_JOURNAL.md) records **why hard things were done the way
-they were**.
+Changes are listed newest first using [Keep a Changelog](https://keepachangelog.com/) as a guide. Use [handover](HANDOVER.md) for the recorded deployment state and the [engineering journal](docs/PROJECT_JOURNAL.md) for decisions behind the work.
 
 ---
 

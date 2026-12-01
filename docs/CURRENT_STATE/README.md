@@ -1,23 +1,17 @@
-# docs/CURRENT_STATE/
+# Project status by area
 
-Focused current-state expansions of `HANDOVER.md`. Each file here answers, for its topic: what
-exists now, what is released vs local, dependencies, blockers, and which canonical doc governs
-the durable rules (architecture, invariants) once something ships.
+Start with [HANDOVER.md](../../HANDOVER.md) for the recorded frontend and backend releases.
+Use [PROJECT_STATE.json](../PROJECT_STATE.json) for exact SHAs, migration counts and candidate
+pointers. The pages below link those facts to the relevant evidence and operating procedures.
 
-**These files are current-state, not historical narrative.** Session-by-session history belongs
-in `docs/PROJECT_JOURNAL.md` or `docs/handover/archive/`. When a fact here goes stale, update it
-in the same commit as the change that made it stale — do not let it drift the way the old
-`HANDOVER.md` did (see `docs/handover/README.md`).
+| Area | Open this page |
+| --- | --- |
+| Native builds and device evidence | [Native mobile](NATIVE_MOBILE.md) |
+| CI, hosting and deployment | [Release and deployment](RELEASE_AND_DEPLOYMENT.md) |
+| Migration counts and their history | [Database](DATABASE.md) |
+| Access, deletion and open findings | [Security and privacy](SECURITY_AND_PRIVACY.md) |
+| Branch publication and review | [Git publication plan](GIT_PUBLICATION_PLAN.md) |
+| Earlier branch classifications | [Branch pruning plan](BRANCH_PRUNING_PLAN.md) |
 
-| File | Answers |
-|---|---|
-| [NATIVE_MOBILE.md](NATIVE_MOBILE.md) | Native (React Native/Expo) app state: what's built, what's verified, what isn't |
-| [RELEASE_AND_DEPLOYMENT.md](RELEASE_AND_DEPLOYMENT.md) | CI/CD, deploy gate, repository/hosting state |
-| [DATABASE.md](DATABASE.md) | Per-branch migration counts and why they diverge |
-| [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md) | Open security findings, account deletion status |
-| [GIT_PUBLICATION_PLAN.md](GIT_PUBLICATION_PLAN.md) | What's safe to push given repo visibility; proposed native-RC path |
-| [BRANCH_PRUNING_PLAN.md](BRANCH_PRUNING_PLAN.md) | Branch-by-branch keep/superseded/archive classification |
-| [../release/P188_RELEASE_CANDIDATE.md](../release/P188_RELEASE_CANDIDATE.md), [../release/P188_INTEGRATION_MATRIX.md](../release/P188_INTEGRATION_MATRIX.md) | The local release candidate: contents, verification, release order; what it contains versus every local branch |
-
-Machine-readable pointers for the same facts: [`docs/PROJECT_STATE.json`](../PROJECT_STATE.json).
-Top-level current state: [`HANDOVER.md`](../../HANDOVER.md).
+See [release records](../release/README.md) for the evidence behind an integration or deploy, and
+the [handover archive](../handover/README.md) for milestone narratives.

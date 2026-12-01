@@ -1,9 +1,13 @@
 # UX Flows
 
-Behavioural specification for the workflows that matter. Written to be directly testable —
-[TESTING.md](TESTING.md) §6 draws its E2E cases from here.
+Use these flows to see each action from the user's point of view, including how it completes and what happens if it fails. [Testing §6](TESTING.md) draws its browser cases from these flows.
 
-Notation: **→** step · **⚠** failure or edge case · **✓** completion criterion
+Read **→** as a step, **⚠** as a failure or edge case and **✓** as a completion criterion.
+
+Find the flow by task. **F0–F2** cover navigation, invitations and manual card entry.
+**F3–F8** cover purchases, openings, grading and sales. **F8.1–F10** cover history, organisation,
+corrections and the dashboard. **F11–F12** cover export, quick add and scanning.
+**F15–F17** cover the trade analyzer proposal, market movers and Price Check.
 
 ---
 

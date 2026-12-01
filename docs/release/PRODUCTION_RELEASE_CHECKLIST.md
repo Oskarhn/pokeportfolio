@@ -1,11 +1,8 @@
 # Production release checklist
 
-`STATUS=NOTHING_CHECKED` — every box is open. Tick a box only with evidence (command output, dashboard
-state, run id), and record the evidence in `HANDOVER.md`. Policy: `P193_MAIN_AND_PRODUCTION_POLICY.md`.
-Detailed ordering and reasons: `P192_PRODUCTION_RELEASE_SEQUENCE.md`.
+Start each release with an unchecked copy (`STATUS=NOTHING_CHECKED`). Attach command output, dashboard evidence or a run ID before checking an item. Record the result in [HANDOVER.md](../../HANDOVER.md).
 
-A Production web deploy does not apply migrations or deploy Edge Functions. The `backend_ack` input of
-the **Deploy Production** workflow exists so a real deploy cannot start before this list is done.
+This checklist follows the [P193 deployment policy](P193_MAIN_AND_PRODUCTION_POLICY.md). The web workflow deploys the frontend. It expects the operator to have completed the backend work before providing `backend_ack`. The evidence at the end of this page belongs to earlier runs.
 
 ## Credentials
 

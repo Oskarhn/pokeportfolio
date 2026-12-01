@@ -1,26 +1,21 @@
 # Project Instructions
 
-Instructions for Codex sessions working in this repository. Project-specific; the user's
-global instructions still apply.
+Project rules for Codex sessions in this repository. The user's global instructions apply as well.
 
 ---
 
 ## Start every session
 
-1. Read [HANDOVER.md](HANDOVER.md) in full. It is the current-state document and takes
-   precedence over assumptions carried from anywhere else.
-2. Read [docs/PROJECT_STATE.json](docs/PROJECT_STATE.json) for machine-readable pointers
-   (released SHA, local candidate SHAs, migration counts).
-3. Read only the canonical docs relevant to the task at hand (HANDOVER.md §16 has the map). Do
-   not load all of `docs/`.
-4. Run `git status` and `git log --oneline -10`.
-5. Do not redo work marked complete in HANDOVER.
-6. Never ask the user to re-explain the project. Reconstruct state from the repository.
+1. Read [HANDOVER.md](HANDOVER.md) in full and check
+   [PROJECT_STATE.json](docs/PROJECT_STATE.json) for recorded SHAs and migration counts.
+2. Run `git status` and `git log --oneline -10`. Confirm the checkout before using any status note.
+3. Find the canonical document for your task in the [documentation index](docs/README.md).
+   Handover §16 lists which file owns each topic.
+4. Use the records to identify completed work and avoid asking the owner to reconstruct it.
 
-**Do not infer current project state from `docs/handover/archive/`.** That directory holds
-historical narrative only; it is known to contain claims later superseded (see
-`docs/handover/STATE_RECONCILIATION.md`). If HANDOVER.md and the archive disagree, HANDOVER.md
-and `docs/PROJECT_STATE.json` win, always.
+The [handover archive](docs/handover/README.md) records earlier project states. Where it conflicts
+with current records, use `HANDOVER.md` and `PROJECT_STATE.json`. The
+[reconciliation notes](docs/handover/STATE_RECONCILIATION.md) document known discrepancies.
 
 ## Planning is frozen
 

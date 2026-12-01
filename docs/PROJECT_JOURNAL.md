@@ -1,10 +1,6 @@
 # Engineering Journal
 
-A factual record of problems solved and choices made, written for someone reading this
-repository later to understand what was actually engineered.
-
-Not a changelog ([CHANGELOG.md](../CHANGELOG.md) covers releases) and not a work log. Entries go
-here when there was a real problem with a non-obvious answer.
+This journal records the engineering problems that changed how the app was built. Each entry explains what was tried, what the evidence showed and why the implementation changed. Use the [changelog](../CHANGELOG.md) for delivered changes and the [handover](../HANDOVER.md) for recorded status.
 
 ---
 

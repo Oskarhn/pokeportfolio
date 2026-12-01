@@ -1,7 +1,6 @@
 # P194: development RC merged into `main`
 
-Merge is not release. `main` is the integrated development line; Production is the older, explicitly
-released SHA.
+P194 integrated the cross-platform development candidate through PR #113. The release SHA was read before and after the merge, and production continued serving the same build. The table records the merge, CI and dry-run evidence.
 
 | Item | Value |
 |---|---|

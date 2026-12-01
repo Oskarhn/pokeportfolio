@@ -1,9 +1,6 @@
 # Research Log
 
-Only findings that changed a decision or are likely to be re-litigated. Not a search history.
-
-Confidence: **Verified** (primary source or direct probe) · **Reported** (secondary source) ·
-**Uncertain** (contradictory or undeterminable).
+These notes preserve findings that affected a decision or may need to be revisited. **Verified** means a primary source or direct check, **Reported** means a secondary source, and **Uncertain** means the answer could not be determined.
 
 ---
 

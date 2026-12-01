@@ -1,11 +1,6 @@
 # Publication Checklist
 
-The repository is **public by the owner's choice** (D-190, `PUBLIC_BY_OWNER_CHOICE`). This checklist is
-no longer a gate for pushing branches; `docs/GIT_WORKFLOW.md` §13 is. It remains the checklist for a
-deliberate public *launch* (announcement, the repository presented as a portfolio piece) and the
-reference for what must never be committed.
-
-No agent, session or automation may change repository visibility. That is an owner decision.
+The repository is public by owner choice (D-190, `PUBLIC_BY_OWNER_CHOICE`). Use this checklist when announcing or presenting the repository publicly. The [Git workflow](GIT_WORKFLOW.md) §13 governs branch pushes. This checklist also records what must stay out of the repository. Only the owner may change visibility.
 
 ---
 

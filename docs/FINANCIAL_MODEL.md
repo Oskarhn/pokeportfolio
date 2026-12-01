@@ -1,12 +1,8 @@
 # Financial Model
 
-Authoritative definition of every monetary term, formula and allocation rule in PokePortfolio.
+This document defines each monetary term, formula and allocation rule in the app. Start with [terms](#2-term-definitions) for the meaning of a figure. Use [worked examples](#8-worked-examples) to test a purchase, opening, sale or valuation. A change to the model requires a corresponding [decision](DECISIONS.md) and updated tests. The MVP model is locked.
 
-**Status:** locked for MVP. Changes here require a corresponding entry in [DECISIONS.md](DECISIONS.md) and updated tests.
-
-> This is hobby/portfolio accounting, not tax accounting. No figure in this document is
-> represented as a taxable gain, a formal investment return, or a valuation suitable for
-> financial reporting. See [§10 Explicit non-claims](#10-explicit-non-claims).
+This is hobby and portfolio accounting. See [explicit non-claims](#10-explicit-non-claims) for the limits on tax, investment return and financial reporting.
 
 ---
 

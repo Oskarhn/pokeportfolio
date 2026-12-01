@@ -1,9 +1,6 @@
 # P132-C independent finance regression package (P130-01 / P130-03)
 
-Implementation-agnostic tests that a correct remediation of **P130-01** (sealed lot split followed
-by a receipt edit fabricates units and basis) and **P130-03** (correction RPCs race `create_sale`)
-must satisfy. Written against the released tree (`cb588c4`) without reading any remediation branch.
-Test and harness code only: no migration, no product SQL, no `src/` change.
+This package checks the sealed-lot split and receipt-edit path from P130-01 and the correction versus sale concurrency path from P130-03. The tests were written from the released tree at `cb588c4` without using the remediation branches. The package contains a test harness and regression cases. It does not add migrations or product SQL.
 
 ## Run
 

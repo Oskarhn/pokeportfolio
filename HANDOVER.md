@@ -1,124 +1,110 @@
 # PokePortfolio — Current Handover
 
-This file contains **CURRENT authoritative project state only**. Historical implementation
-detail belongs in [`docs/handover/archive/`](docs/handover/README.md). Archived statements are
-historical context and **do not override this file or canonical domain documentation**
-([docs/DECISIONS.md](docs/DECISIONS.md), [docs/FINANCIAL_MODEL.md](docs/FINANCIAL_MODEL.md),
-[docs/SECURITY.md](docs/SECURITY.md), etc. — see §16).
+Start here for the last recorded production release, the development branch and the checks still
+open. Use the [documentation index](docs/README.md) to find the specification or runbook that
+governs your work. [PROJECT_STATE.json](docs/PROJECT_STATE.json) records the matching SHAs,
+migration counts and candidate pointers.
 
-Machine-readable pointers for the facts below live in
-[docs/PROJECT_STATE.json](docs/PROJECT_STATE.json). The two files must agree; if they don't,
-`PROJECT_STATE.json` is stale and needs regenerating from this file, not the reverse.
-
-**Do not infer current state from archived handover files.** They record what a past session
-believed at the time and are known to contain claims later superseded — see
-[docs/handover/STATE_RECONCILIATION.md](docs/handover/STATE_RECONCILIATION.md).
-
-
----
+The [handover archive](docs/handover/README.md) preserves the record as it stood at each milestone.
+Use the [reconciliation notes](docs/handover/STATE_RECONCILIATION.md) if an old status conflicts
+with this page.
 
 ## 0. Authority and reading order
 
-1. Read this file in full (target: under 40 KB, readable in one pass).
-2. Read `docs/PROJECT_STATE.json` for machine-checkable pointers (SHAs, migration counts).
-3. Read only the canonical doc relevant to your task (§16 table) — do not load all of `docs/`.
-4. Search `docs/handover/archive/` only if you need historical narrative or "why" context.
-5. Never treat a local candidate branch's own `ai_outputs/Claude_outputs/output_N.txt` as
-   released truth — those are honest session reports of **local, unmerged** work unless the file
-   itself says `MERGED`/`RELEASED` and this file agrees.
-
+Read this file, then check [PROJECT_STATE.json](docs/PROJECT_STATE.json) for exact identifiers.
+The [map in §16](#16-canonical-documentation-map) identifies the specification that owns each
+topic. Check the actual branch and release evidence before relying on an older milestone report.
+An unmerged candidate report establishes only what was tested in that candidate.
 
 ---
 
 ## 1. Production state — **web `d8682e0` + backend DB114 (P197); `main` is newer**
 
-- **P197B (2026-10-09): RESTORE-SAFE ACCOUNT DELETION PROVEN IN PRODUCTION; frontend still unchanged; P198 eligible, not started.** One real `delete-account` request (tooling PRs #124 `8f982ae`, #125 `6eadd33`, required checks green) for the synthetic **non-admin** account `4109f35e…` returned `200 deleted`; the old access and refresh tokens and a password sign-in were refused (403/400/400); the Production registry went seq 0 → 1 (exactly one new record, chain verified with the Production HMAC key — replaced once while the ledger was empty, so its provenance is known); the Edge Function → Worker append path is proven end to end (the Edge secret `ERASURE_REGISTRY_TOKEN` had *not* equalled the Worker's append token; the owner corrected it first). The exact pre-deletion backup `20261008T102641Z` restored with the **real** registry replays the erasure (`clean`, postcheck clean, `PROMOTABLE`, administrator data 1/3/4 unchanged): drill **20/21**, the one failure being the documented cron limitation (RESTORE_RUNBOOK §7). Independent Production read afterwards: `auth.users` 1, erasure receipts 1, pending requests 0, deleted account's rows absent. The operator token was rotated (old one refused). **Caveats:** off-machine copies of the backup and the proof folder are *owner-attested, not independently hash-verified*; graded/sealed valuation testing with an authenticated session is still outstanding. **Follow-ups:** mark the old operator-token password-manager entry REVOKED; make the tool's final prompt say "Cancelled" on Ctrl+C (today it exits silently). `READY_FOR_P198_FRONTEND_RELEASE=yes` (eligible; nothing deployed). Record: [P197B_PRODUCTION_DELETION_PROOF.md](docs/release/P197B_PRODUCTION_DELETION_PROOF.md).
-- **P197 (2026-10-04): PRODUCTION BACKEND ROLLED OUT; frontend unchanged.** Production is now **old web `d8682e0` + hosted DB 114 (last migration `20261002140020_p191_privilege_baseline`) + current-main Edge Functions** (`search-prices` v10, `ingest-prices` v9, `sync-catalog` v13, new `delete-account` v1; `redeem-invitation`, `fetch-fx-rate`, `ingest-fx` unchanged). Rollout source `main` `7f2d691`. Fresh verified `pnpm db:backup` of DB104 (`20261004T203244Z`, private root outside git) restored in a disposable database (18/19 drill checks; the one failure is the documented cron limitation); diagnostics all 0; ten migrations applied cleanly; grant audit and finance diagnostics clean after; the 20:45 cron call hit new `ingest-prices` (200, 6 snapshots). The owner-run proofs this rollout left open (authenticated smoke, `delete-account` end to end, registry head/export/restore gate) were completed by P197B (above). `deploy-production.yml` was **not** run; Cloudflare auto-deploy off is *inferred* (serving SHA unchanged), not read. `READY_FOR_P198_FRONTEND_RELEASE` was `conditional` on them; it is now `yes` (P197B). Record: [P197_PRODUCTION_BACKEND_ROLLOUT.md](docs/release/P197_PRODUCTION_BACKEND_ROLLOUT.md).
-- **P197D (2026-10-08): Search/Card Detail prices were blocked by CORS; fixed and deployed to Production (backend only).** `search-prices` and `fetch-fx-rate` answered the CORS preflight with 405, so a browser on the Production origin never reached them and market prices showed "—" regardless of data. PR #120 (`dc9bd0c`; PR #121 `f4cc019` fixed an unrelated calendar-dependent native test) added `_shared/cors.ts`. **Deployed 2026-10-08 12:14Z from `dc9bd0c`: `search-prices` v10 → v11 (`acfc9acc…`), `fetch-fx-rate` v9 → v10 (`d0e5f693…`)**; `verify_jwt` unchanged, no other function, no database or frontend change (web stays `d8682e0`). Verified on Production: OPTIONS 204 with the allowed origin echoed, a disallowed origin gets no `Access-Control-Allow-Origin`, and a real browser on the Production origin now reaches both functions (401 readable). **Not verified:** an authenticated POST that returns prices (needs a real session; none was used). Rollback: redeploy the previous v10/v9 sources, identical to `main` at `868688e`. The set-symbol fallback (logo → symbol → initials) ships with the next web release. A new holding's first provider price still waits for the next 15-minute `ingest-prices` tick (design).
-- **P194 (2026-10-03): the P190 development RC is merged into `main`.** `main` is now the *integrated development line*, **not** Production. `MAIN_SHA=b26fcf249e2254570672daee3756779339664e04` (merge commit of PR #113, normal merge commit, head `9aa5e252…`; CI run 37116493073 green: build-and-test, db-tests, native-checks). `PRODUCTION_SHA=d8682e047b757f63673a63ac8185a4806d68cb98` is unchanged. `HOSTED_DB_MIGRATIONS=104`; `main` carries 114 source migrations (105–114 unapplied). `PRODUCTION_RELEASE_READY=no`. The manual `deploy-production.yml` dry run on the `main` SHA passed (run 37117692463; no upload, no secrets). New work branches from `main` (`git fetch origin && git switch main && git pull --ff-only && git switch -c <feature>`); `release/p190-cross-platform-development-rc` is `MERGED_TO_MAIN` and kept only for traceability.
-- **P195 (2026-10-03): production backend readiness and rehearsal** (branch `release/p195-production-backend-readiness`, PR #116, merged to `main` as `7f2d691` on 2026-10-04 with a normal merge commit; main CI green; not deployed). **Production is untouched**: web `d8682e0`, hosted DB 104, Edge Functions unchanged; the only hosted change is the two authorised Auth settings (*Secure password change*, *Require current password when updating*, both now **ON**, read back). Done: the erasure registry is a Cloudflare Worker + SQLite Durable Object on Workers Free ($0) — production Worker deployed **empty**, a separate `-test` Worker exercised with the real `delete-account` ([P195_ERASURE_REGISTRY.md](docs/security/P195_ERASURE_REGISTRY.md), D-195); a LOCAL_ONLY rehearsal of DB104 → 114 with hostile legacy rows, backup, restore, erasure gate and rollback; compatibility matrix released web + DB114 **79/79**, `main` + DB114 **167/167**, `pnpm test:db` **1242 passed**. Provider facts: plan **free**, no scheduled backups, no PITR, log retention unknown → registry retention indefinite. **Open (owner):** the exposed `sb_secret_` key is **not identifiable** from dashboard metadata — rotate both secret keys per the record §2 (nothing was revoked); `PRODUCTION_SUPABASE_URL`/`_PUBLISHABLE_KEY` GitHub secrets and the Supabase function secrets `ERASURE_REGISTRY_URL`/`_TOKEN`; `supabase login` for the Production backup. `READY_FOR_P196_PRODUCTION_BACKEND_ROLLOUT=no`. Record: [P195_BACKEND_RELEASE_REHEARSAL.md](docs/release/P195_BACKEND_RELEASE_REHEARSAL.md).
-- **P196C (2026-10-03): the recurring body-limit CI hang in the account-deletion trust-boundary tests is a local-gateway behaviour, not random.** Above ~16 KiB the Edge Runtime can lose the function's early `413`; tests now assert refusals at <= 8 KiB and bound larger bodies with a deadline plus a state proof. Test/harness change only; no product or Production change. [docs/TESTING.md §6h](docs/TESTING.md).
-- main
-- **Production frontend (the older, explicitly released SHA):** `d8682e047b757f63673a63ac8185a4806d68cb98`
-  ("docs(handover): close out P141 as released, hosted and live in Production (#111)"). Confirmed
-  independently by `git ls-remote origin refs/heads/main` (re-checked 2026-10-02, P188) and by
-  Production's own `/build-meta.json` (`builtAt 2026-09-18T08:22:20Z`, P159/P160).
-- **Hosted Supabase project:** `pokeportfolio-dev` (eu-west-3, Postgres 17), the only project.
-  **114 migrations applied, 0 pending** (P197, 2026-10-04; was 104 until then).
-- **Scanner content id:** `f25fc05d569b7cca` — unchanged across P130–P188 (web build verified again in
-  P188: `scanner:index:verify` OK, 19,500 cards, `dist/…/current.json` = this id).
-- **Repository visibility: `PUBLIC_BY_OWNER_CHOICE`** (D-190, 2026-10-02). Intentional; not a
-  blocker or a warning. `main` is protected since P193 (PR + `build-and-test`/`db-tests`/`native-checks`, no force push/deletion, admins not enforced; read back in P194). **Standing push
-  rule:** completed development phases SHOULD be pushed to their feature/release branch after local
-  checks; GitHub Actions runs after the push; a development branch need not be feature-complete or
-  Production-ready. Main merge and Production deploy keep their own stricter gates. Public does
-  **not** authorize committing credentials, Production secrets, personal data, signing material or
-  private backups — secret scanning stays mandatory.
-  Rule and plan: [GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) §13,
-  [docs/CURRENT_STATE/GIT_PUBLICATION_PLAN.md](docs/CURRENT_STATE/GIT_PUBLICATION_PLAN.md).
-- **PR #112** (`fix/p142-ci-gated-production-deploy`, draft) is **`SUPERSEDED_BY_P163`**; P163 is
-  contained in the P190 line. See §2 for the P190 branch/PR and its CI status.
-- **P130 findings still OPEN in Production** (P130-13/-14/-26/-09 are closed in the RC, see P191; Production has none of it): P130-08 (no enforced deploy gate: the repo-side gate is now
-  in the P188 candidate; needs the owner's Cloudflare action), P130-19 (`Number(bigint)`: **fixed in
-  the P188 candidate**), and a secret-shaped `VITE_SUPABASE_URL` Actions variable (S-1: rotate and
-  delete; treat any key that transited it as exposed). Full release-relevant list and state:
-  [docs/release/P188_INTEGRATION_MATRIX.md](docs/release/P188_INTEGRATION_MATRIX.md) §8.
+| Surface | Last recorded state |
+| --- | --- |
+| Web frontend | `d8682e0`. P197, P197D and P197B left it in place. |
+| Database | 114 applied migrations, ending at `20261002140020_p191_privilege_baseline`. |
+| Edge Functions | `delete-account` v1, `search-prices` v11, `fetch-fx-rate` v9, `ingest-prices` v9 and `sync-catalog` v13. P197 left `redeem-invitation` and `ingest-fx` unchanged. |
+| Frontend release gate | The recorded P197B verdict was `READY_FOR_P198_FRONTEND_RELEASE=yes`. Run the [release checklist](docs/release/PRODUCTION_RELEASE_CHECKLIST.md) for the SHA you intend to deploy. |
 
+**P197B, October 9.** One synthetic non-admin account was deleted in production. Its existing
+access token, refresh token and password sign-in were refused. The erasure registry advanced
+from 0 to 1 and its HMAC chain verified. Restoring the pre-deletion backup with the live registry
+replayed the erasure and preserved administrator data. The restore drill passed 20 of 21 checks,
+with the documented cron exception. Off-machine copies are owner-attested and still lack
+independent hash verification. The authenticated graded and sealed valuation check remains open.
+The [P197B proof](docs/release/P197B_PRODUCTION_DELETION_PROOF.md) records the exact outputs,
+backup reference and operator follow-ups.
+
+**P197D, October 8.** Browser requests to `search-prices` and `fetch-fx-rate` were blocked at CORS
+preflight. The backend-only update returned a readable response for the permitted origin and
+withheld the CORS header for a disallowed origin. An authenticated POST returning a price was
+outside that check. See the [deployment record](docs/CURRENT_STATE/RELEASE_AND_DEPLOYMENT.md).
+
+**P197, October 4.** Supabase moved from DB104 to DB114. The backup restored to a disposable
+database with 18 of 19 checks passing and the documented cron exception. Finance diagnostics and
+the grant audit passed after the migrations. The [backend rollout](docs/release/P197_PRODUCTION_BACKEND_ROLLOUT.md)
+records the exact migration and function versions.
+
+**P194, October 3.** PR #113 integrated the cross-platform development line into `main` at
+`b26fcf249e2254570672daee3756779339664e04`. Its three required CI jobs and a dry run of the
+production workflow passed. The [merge record](docs/release/P194_MAIN_MERGE.md) records the
+evidence. The hosted backend was still DB104 on that date.
+
+**P195 rehearsal.** The [backend rehearsal](docs/release/P195_BACKEND_RELEASE_REHEARSAL.md)
+records the local DB104 to DB114 drill, the production and test registry setup, and the two hosted
+Auth settings verified at the time. The [erasure registry record](docs/security/P195_ERASURE_REGISTRY.md)
+describes the Worker and Durable Object.
+
+See [security and privacy status](docs/CURRENT_STATE/SECURITY_AND_PRIVACY.md) for open findings
+against the recorded release.
 
 ---
 
 ## 2. Current unreleased candidates — **not released**, do not confuse with §1
 
-`PRODUCTION_SHA` = `d8682e0` (Production). The P190 line (P188 + P189 + P191 + CI/publication work) was merged into `main` by P194 (PR #113). Merged is not released: nothing from it is live.
-Machine pointers: `docs/PROJECT_STATE.json` → `local_candidates`.
+PR #113 brought P188, P189, P191 and the P193 release controls into `main`. Production frontend and
+backend versions are tracked independently in §1. P197 later deployed the backend portion. The
+recorded production frontend still predates the integrated web work.
 
-**P193** (release control plane, 2026-10-03): `main` is the integrated development branch and a merge is **not** a release. `ci.yml` validates only; Production is deployed by the manually dispatched `.github/workflows/deploy-production.yml` (explicit full SHA, on `main`, CI evidence for that exact SHA, `dry_run` default true, `backend_ack` for a real run); Cloudflare Pages automatic production deployments were **disabled** and read back (Production unchanged at `d8682e0`); `main` is protected (PR + `build-and-test`/`db-tests`/`native-checks`, no force push/deletion, admins not enforced); the legacy `VITE_SUPABASE_*` Actions variables were deleted. **Open, owner:** whether the secret-shaped legacy `VITE_SUPABASE_URL` value is an active key could not be established without reading it, so rotation is an owner action; `PRODUCTION_SUPABASE_*` secrets still absent. Policy: [docs/release/P193_MAIN_AND_PRODUCTION_POLICY.md](docs/release/P193_MAIN_AND_PRODUCTION_POLICY.md); gates: [docs/release/PRODUCTION_RELEASE_CHECKLIST.md](docs/release/PRODUCTION_RELEASE_CHECKLIST.md).
+| Line | What it contributed | Where to verify |
+| --- | --- | --- |
+| P190 and P194 | Cross-platform development merge with 114 migrations | [P194 merge](docs/release/P194_MAIN_MERGE.md) |
+| P188 | Native build profiles, identity and exact-money handling, exports, scanner and Price Check | [Candidate record](docs/release/P188_RELEASE_CANDIDATE.md) and [integration matrix](docs/release/P188_INTEGRATION_MATRIX.md) |
+| P189 | Restore-safe deletion across web, native and the backend | [Deletion implementation](docs/release/P189_ACCOUNT_DELETION.md) and [P197B proof](docs/release/P197B_PRODUCTION_DELETION_PROOF.md) |
+| P191 | Ledger write gate, sealed-product ownership and privilege baseline | [Security closure](docs/security/P191_SECURITY_BOUNDARY_CLOSURE.md) |
+| P193 | Required CI on the release commit and a separate, manual deployment | [Deployment policy](docs/release/P193_MAIN_AND_PRODUCTION_POLICY.md) and [release checklist](docs/release/PRODUCTION_RELEASE_CHECKLIST.md) |
 
-**P191** (security boundary hardening, merged into the P190 RC branch) added three migrations (ledger write gate, sealed-product ownership, privilege baseline), closed P130-13/-14/-26/-09, left P130-20 as an owner action (hosted Auth setting) and P130-29/-30 partially closed. Record: [docs/security/P191_SECURITY_BOUNDARY_CLOSURE.md](docs/security/P191_SECURITY_BOUNDARY_CLOSURE.md). **Maintenance rule that comes with it:** a migration that re-creates one of the ten ledger writers must keep the `perform set_config('app.ledger_write', 'rpc', true)` line (the audit and tests fail loudly otherwise).
+When recreating one of the ten ledger writers, keep `perform set_config('app.ledger_write', 'rpc', true)`.
+The database audit and tests depend on that marker.
 
-| Candidate | Branch | SHA | Migrations | Status |
-|---|---|---|---|---|
-| **Development RC (P190, extended by P191)** | `release/p190-cross-platform-development-rc` | branch tip (read `git ls-remote`; not recorded here) | **114** (111 + 3 P191, re-timestamped `20261002140000/10/20` in P192) | **`MERGED_TO_MAIN` (P194, PR #113, merge commit `b26fcf249e2254570672daee3756779339664e04`). Not deployed — DO NOT DEPLOY until the release checklist is complete.** Contains P188 and P189. CI (`build-and-test`, `db-tests`, `native-checks`) green on its head; no deploy job exists in `ci.yml` any more (P193). **P192** audited merge readiness: `CODE_REVIEW_READY=yes`, `MERGE_READY=no` (deploy coupling: CI never applies migrations or functions), `RELEASE_READY=no`; **P193 removed that coupling**: `CODE_REVIEW_READY=yes`, `MERGE_READY=yes`, `RELEASE_READY=no` (merge and release are now separate acts) — [P192_MERGE_READINESS.md](docs/release/P192_MERGE_READINESS.md), ordered plan [P192_PRODUCTION_RELEASE_SEQUENCE.md](docs/release/P192_PRODUCTION_RELEASE_SEQUENCE.md). Release blockers: [P189 record](docs/release/P189_ACCOUNT_DELETION.md), [P188 RC](docs/release/P188_RELEASE_CANDIDATE.md) §6. |
-| **Cross-platform release candidate (P188)** | `release/p188-cross-platform-rc` | code tip `a048da53926d0c501508136d7fb11457fada1d86` | 107 | **LOCAL ONLY — `SUCCESS_P188_CROSS_PLATFORM_RC_LOCAL`.** P186 + P187 (rebuilt without its attribution trailer; tree-identical) + merges of **P164** (auth/exact money/exports/scanner hardening/Price Check), **P163** (deploy gate + secret guard) and **P165** (verification fixes). Native build profiles. [RC doc](docs/release/P188_RELEASE_CANDIDATE.md), [matrix](docs/release/P188_INTEGRATION_MATRIX.md) |
-| **Restore-safe account deletion (P189)** | `security/p189-restore-safe-account-deletion` | see `docs/PROJECT_STATE.json` → `local_candidates.account_deletion` | **111** | **LOCAL ONLY — `SUCCESS_P189_RESTORE_SAFE_ACCOUNT_DELETION`**, built on the exact P188 candidate `2783c93e…` (descends from it; not merged, not pushed, not deployed). Selective integration of P152/P156 plus the erasure registry, the restore gate, the in-app web and native deletion flows and the public `/account-deletion` page. [Record](docs/release/P189_ACCOUNT_DELETION.md) |
-| Account deletion (P152 → P156) | `audit/p156-account-deletion-security-recovery` | `6b3ac903…` | 107 (+3 own) | **`SUPERSEDED_BY_P189`** — kept as evidence only; never merged. |
-| Design decision pack (P174) | `design/p174-stitch-owner-decision-pack` | `aacd218d…` | n/a | DESIGN ONLY; the direction is implemented by P178 |
-
-Everything else previously listed here is **contained in or superseded by P188**: the native chain
-P173 → P175 → P177 → P178 → P179 → P180 → P181 → P182 → P184 → P185 → P186 → P187, and the web
-candidates P149, P151, P153, P161, P162, P163, P164, P165 (P157 superseded by P162). Per-branch
-evidence and the audit method: [matrix](docs/release/P188_INTEGRATION_MATRIX.md) §5 and §7.
-`docs/PROJECT_STATE.json` keeps one superseded entry per candidate.
-
-**Why this changed:** the native line (P173–P187) turned out to contain *none* of the web
-candidates (0 equivalent commits by patch-id) even though it was newer. Do not assume a later prompt
-number includes an earlier fix; compare patch-ids and file blobs, not only ancestry.
-
+[PROJECT_STATE.json](docs/PROJECT_STATE.json) lists the candidate and superseded branches. The
+[integration matrix](docs/release/P188_INTEGRATION_MATRIX.md) records patch and file comparisons
+between the former native and web tracks. Branch dates alone did not establish which fixes were
+present.
 
 ---
 
 ## 3. Repository / branch state
 
-- Primary checkout: local `main` is at `72e4660`,
-  3 commits **behind** `origin/main` (a plain fast-forward; nobody has done it). Two untracked files
-  are not part of any commit: `AGENTS.md` and `worktrees/` (an older worktree location).
-- The P188 worktree is `Pokemonapp-worktrees/p188` (a sibling of the primary checkout), branch
-  `release/p188-cross-platform-rc`, built from P186 `3fac34ff…` (not from P187). The P187 branch
-  `feat/p187-ios-readiness` still carries a forbidden `Co-Authored-By` trailer in `60f2cd6`; never push it.
-- 67 remote branches and 30 open PRs exist on GitHub; 24 of those remote branches carry attribution
-  trailers (pre-existing, outside P188's ancestry; matrix §6). None was closed, pushed or rewritten.
-- Branch classification after the P188 audit: [docs/CURRENT_STATE/BRANCH_PRUNING_PLAN.md](docs/CURRENT_STATE/BRANCH_PRUNING_PLAN.md)
-  ("P188 integration update"). Nothing was deleted.
+Use `git fetch origin` and `git log -1 origin/main` to identify the development baseline. Use
+`/build-meta.json` and the release evidence to identify the web build in production. The local
+checkout can lag either of them.
 
+PR #130 merged the P203 local-target guard in `3065bde`. Destructive test suites abort when pointed
+at a hosted target. See [Testing §9.1](docs/TESTING.md#91-destructive-suites-only-run-against-a-local-stack-p203)
+for the supported local targets and the guard's coverage.
+
+The [branch pruning plan](docs/CURRENT_STATE/BRANCH_PRUNING_PLAN.md) records the historical branch
+classification. Verify branches and pull requests in GitHub before using that plan to change them.
 
 ---
 
 ## 4. Backend and migrations
 
 Authoritative schema/lifecycle rules: [docs/DATA_MODEL.md](docs/DATA_MODEL.md). Migration
-process rules: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Current counts: §1 (released, 104) and
-the P188 candidate (107) and the P189 branch (111: P188 + the four deletion migrations). Full detail and per-branch
-migration filenames: [docs/CURRENT_STATE/DATABASE.md](docs/CURRENT_STATE/DATABASE.md).
+process rules: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). The recorded production backend is at 114 migrations. The [database status](docs/CURRENT_STATE/DATABASE.md)
+explains the 104, 107 and 111 counts in older candidate records.
 
 Before applying **any** migration to a database holding real data, run `pnpm db:backup` and
 require it to print `BACKUP_COMPLETE` (hard rule, `CLAUDE.md`). Restore is validated only through
@@ -209,16 +195,15 @@ P179 → P180 → P181 → P182 → P184 → P185 → P186 → P187, now carried
   merge changed what native runs (exact decimal-string money transport). P188 re-ran the native
   unit, backend and release-APK smoke on the merged tree (RC doc §4).
 - **Still open, do not overstate:** a TalkBack pass on a real device; arm64 / physical device;
-  JPY as an on-device purchase; in-app account deletion exists only on the P189 branch (§12); no final app icon; N1/N2 navigation
-  undecided; graded-card pricing `PARTIAL_NO_AUTHORIZED_PROVIDER`.
+  JPY as an on-device purchase; release of the integrated in-app deletion UI (§12); the final app icon and native navigation decision; graded-card pricing `PARTIAL_NO_AUTHORIZED_PROVIDER`.
 
 
 ---
 
 ## 10. Web application
 
-No behavioural change in Production since P141. The P188 candidate adds the P164 web work (identity and money
-hardening, safe exact exports, scanner hardening, Price Check; §5, §7, §8). Architecture:
+The recorded production web build remains at `d8682e0`. The integrated development tree includes
+P164 identity and money hardening, exact exports, scanner changes and Price Check (§5, §7, §8). Architecture:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Product scope/non-goals: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)
 (frozen — see [docs/PLANNING_FREEZE.md](docs/PLANNING_FREEZE.md)).
 

@@ -1,22 +1,17 @@
-# PokePortfolio native spike (P158)
+# PokePortfolio native development
 
-**Provisional technical spike. Not a product, not an approved design.** Read
-[`docs/mobile/DECISION_RECORD.md`](../../docs/mobile/DECISION_RECORD.md) first. React Native 0.86 /
-Expo SDK 57, native views and native navigation (not a WebView), the existing Supabase backend, and
-the web app's `src/domain` + `src/data` reused unchanged. Local only; read-only; no store, EAS or
-hosted-backend use.
+The React Native app lives here. The directory name comes from P158, the initial feasibility
+spike. Later builds added collection and card detail, read-only Price Check, on-device recognition,
+financial write flows and account deletion. The [cross-platform integration](../../docs/release/P194_MAIN_MERGE.md)
+brought the native app into main.
 
-> **P188 update.** This README describes the original P158 spike and is kept as history; the app has since become
-> the native release-candidate track (`docs/CURRENT_STATE/NATIVE_MOBILE.md`). Builds now have three explicit profiles
-> (`LOCAL_DEV`, `LOCAL_RELEASE_TEST`, `PRODUCTION_RELEASE`; `EXPO_PUBLIC_BUILD_PROFILE`): everything described below is a
-> LOCAL profile. A hosted backend is accepted only by `PRODUCTION_RELEASE`, which takes its identity and signing from
-> the build environment and fails closed — see [`docs/mobile/BUILD_CONFIGURATION_PROFILES.md`](../../docs/mobile/BUILD_CONFIGURATION_PROFILES.md).
+Use the [native status page](../../docs/CURRENT_STATE/NATIVE_MOBILE.md) for runtime evidence and
+remaining device checks. The [build profiles](../../docs/mobile/BUILD_CONFIGURATION_PROFILES.md)
+define LOCAL_DEV, LOCAL_RELEASE_TEST and PRODUCTION_RELEASE. This setup uses an isolated local
+backend with synthetic data. The production profile has separate identity and signing requirements.
 
-What exists: sign-in, session restore/refresh/sign-out, collection list (10 k-safe), card detail,
-Price Check (read-only), an identity boundary (A → B), exact-money rendering, a bounded photo
-ownership spike. What does **not** exist: a scanner, writes, offline, screen-reader testing, and any
-iOS run. A release build has run on an Android 16 emulator
-([P166 review](../../docs/mobile/P166_RUNTIME_AND_STITCH_REVIEW.md)).
+The steps below retain the original P158, P166 and P173 reproduction commands. For a current iOS
+build, start with the [Mac runbook](../../docs/mobile/IOS_BUILD_AND_DEVICE_RUNBOOK.md).
 
 ## Setup on Windows 11 (PowerShell, from the repository root)
 

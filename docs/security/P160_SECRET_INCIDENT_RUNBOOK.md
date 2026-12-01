@@ -1,8 +1,6 @@
 # P160 — secret-shaped value in a public build variable: containment runbook
 
-Owner-facing. No value, key fragment, project reference or account id appears in this document, and
-none should be added to it. Written 2026-09-24. Governing rules: [SECURITY.md](../SECURITY.md) §6,
-[DECISIONS.md](../DECISIONS.md) D-160.
+This runbook describes the original September 24, 2026 containment procedure for the owner. It follows [Security §6](../SECURITY.md) and D-160. Keep values, key fragments, project references and account identifiers out of the incident record. See the [P197 release checklist](../release/PRODUCTION_RELEASE_CHECKLIST.md) for the later recorded disposition.
 
 ## 1. What is established, and what is not
 

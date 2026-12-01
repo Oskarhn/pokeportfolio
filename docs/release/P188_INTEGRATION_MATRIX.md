@@ -1,9 +1,6 @@
 # P188 integration matrix
 
-Authority: this file for what the P188 release candidate does and does not contain relative to
-every still-relevant local branch, and why. `docs/release/P188_RELEASE_CANDIDATE.md` for the
-candidate itself. Method and evidence below were produced on 2026-10-02 and are re-runnable
-(§7). **Nothing here is released, pushed or merged.**
+This October 2, 2026 audit records which local branches the P188 candidate contained and how the comparison was made. Section 7 documents the repeatable method. See the [candidate record](P188_RELEASE_CANDIDATE.md) for build evidence and [handover](../../HANDOVER.md) for what later shipped. P188 was still local at the time of the audit.
 
 ## 1. Headline finding
 

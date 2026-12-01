@@ -1,9 +1,6 @@
 # Product Specification
 
-Authoritative definition of what PokePortfolio does. Where implementation and this document
-disagree, one of them is wrong and the conflict must be resolved, not tolerated.
-
-Monetary behaviour is specified in [FINANCIAL_MODEL.md](FINANCIAL_MODEL.md) and is not repeated here.
+This is the authority for product behaviour. Resolve mismatches between the specification and implementation before relying on either. Use [user flows](UX_FLOWS.md) for the steps a user takes and the [financial model](FINANCIAL_MODEL.md) for calculations.
 
 **Terminology note (M7, DECISIONS.md D-040).** "Collection" below is the ordinary noun — a
 person's collection of cards — describing product behaviour. Where this document means the

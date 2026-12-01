@@ -1,14 +1,6 @@
 # Branch pruning plan
 
-Authority: this file for the branch-by-branch keep/archive classification.
-`docs/CURRENT_STATE/GIT_PUBLICATION_PLAN.md` for what's safe to push and the proposed native-RC
-path. **This is a classification PLAN only — nothing here deletes a branch or closes a PR.**
-
-Method: every local branch was checked with `git merge-base --is-ancestor <branch> main`
-(2026-09-28) — a branch that IS an ancestor of `main` has had its content already delivered to
-`main` (usually via a squash-merged PR under a different branch name) and is safe to archive with
-high confidence. A branch that is NOT an ancestor still may be superseded in spirit by later work
-under a different name; that requires judgment, not just ancestry, and is marked accordingly below.
+This is the branch review from September and October 2026. Each classification reflects the branch and its ancestry at that point in time. Check current refs and open PRs before acting on it. The review used `git merge-base --is-ancestor <branch> main` to identify work that had already reached the reference branch. The [publication plan](GIT_PUBLICATION_PLAN.md) explains the release-candidate path.
 
 ## KEEP_ACTIVE
 

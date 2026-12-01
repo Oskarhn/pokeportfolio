@@ -1,6 +1,6 @@
 # P91 Scanner Recognition R&D — Scoreboard
 
-Generated: 2026-09-03T00:00:42.542Z
+These results compare scanner experiments against the recorded fixture and baseline. Read the profile and query conditions with each table before comparing numbers across runs. See the [scanner research notes](../../../docs/SCANNER_RESEARCH.md) for the project-level history.
 
 ## 01 — Baseline (production-equivalent CLS, pristine reference, single-crop query)
 

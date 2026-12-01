@@ -1,8 +1,15 @@
 # Decision Log
 
-Decisions that are expensive or irreversible to change. Not routine implementation choices.
+Use the decision ID when you need to know why a rule or design exists. Each record describes the context, choice, alternatives and consequences. For what shipped and when, use [handover](../HANDOVER.md) and the [release records](release/README.md).
 
-Format: context → decision → alternatives → consequences.
+| Topic | Start with |
+| --- | --- |
+| Cost basis and opening pulls | [D-001](#d-001--lot-based-cost-basis-not-averaged-holdings) and [D-002](#d-002--opening-pulls-have-null-cost-basis-never-zero) |
+| Inventory scope | [D-017](#d-017--every-physical-card-is-individually-trackable) |
+| Money on the API boundary | [D-137](#d-137--money-crosses-the-clientdatabase-wire-as-a-decimal-string-the-supported-range-is-the-whole-signed-bigint-p130-19--p146) |
+| Account removal and restore | [Deletion design record](release/P189_ACCOUNT_DELETION.md) (D-189) |
+| Repository publication | [Publication policy](PUBLICATION_CHECKLIST.md) (D-190) |
+| Ledger write boundary | [Security closure](security/P191_SECURITY_BOUNDARY_CLOSURE.md) (D-191) |
 
 ---
 
