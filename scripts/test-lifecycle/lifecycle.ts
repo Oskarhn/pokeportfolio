@@ -32,7 +32,7 @@ import { createServer } from 'node:net'
 import { homedir, hostname, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertLocalTestTarget } from '../lib/local-target.mjs'
+import { assertLocalOrDockerHostUrl, assertLocalTestTarget } from '../lib/local-target.mjs'
 import {
   LABEL_PROJECT,
   LABEL_WORKDIR,
@@ -404,10 +404,10 @@ async function cmdUp(
   if (opts.registryUrl === '') {
     opts.registryUrl = `http://host.docker.internal:${String(opts.basePort + 79)}`
   }
+  assertLocalOrDockerHostUrl('ERASURE_REGISTRY_URL', opts.registryUrl)
   const url = new URL(opts.registryUrl)
   if (
     url.protocol !== 'http:' ||
-    !['localhost', '127.0.0.1', '[::1]', 'host.docker.internal'].includes(url.hostname) ||
     !url.port ||
     url.username ||
     url.password ||

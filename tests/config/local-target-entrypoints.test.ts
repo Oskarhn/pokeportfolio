@@ -161,6 +161,7 @@ describe('every tool that can reach a service-role key or a direct database is c
     const source = read('scripts/test-lifecycle/lifecycle.ts')
     expect(source).toContain("from '../lib/local-target.mjs'")
     expect(source.match(/assertLocalTestTarget\(env\)/g)).toHaveLength(2)
+    expect(source).toContain("assertLocalOrDockerHostUrl('ERASURE_REGISTRY_URL', opts.registryUrl)")
   })
 
   it('psql-exec guards every path, not only the docker fallback', () => {
