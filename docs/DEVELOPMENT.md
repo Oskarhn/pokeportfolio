@@ -217,7 +217,7 @@ the host. Every automated session therefore follows the same lifecycle, implemen
    UI work) starts no stack. A suite that needs one starts exactly **one**, from a unique name:
    `pnpm lifecycle up --name p210` (project id `pokeportfolio-p210`; a free port block is found
    by checking Docker's published ports as well as the host's, or pass `--base-port`; its own working
-   directory; migrations applied; recurring cron jobs deactivated so the stack never calls
+   directory created for each start; an explicit `--workdir` must name a new directory; migrations applied; recurring cron jobs deactivated so the stack never calls
    Production; its own erasure-registry sink port, because the sink's chain file is named by port in
    the temp directory and is keyed to the stack that wrote it — a shared port such as 8787 meets
    another session's chain and refuses every deletion). A stack keeps its volumes when it stops, and

@@ -24,7 +24,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  rmSync,
+  mkdtempSync,
   writeFileSync,
   cpSync,
 } from 'node:fs'
@@ -357,6 +357,7 @@ interface UpOptions {
   name: string
   basePort: number
   workdir: string
+  explicitWorkdir: boolean
   registryUrl: string
 }
 
@@ -384,7 +385,7 @@ async function cmdUp(
   // A stopped stack keeps its volumes, and with them the erasure receipts of any deletion a test made.
   // Those receipts only agree with a registry chain that was written under the SAME key and port, so
   // a restart of this stack name reuses its previous block, sink port, token and key.
-  const previous = readPreviousEnv(opts.workdir)
+  const previous = existing ? readPreviousEnv(existing.workdir) : null
   const previousBase = Number(previous?.PP_LIFECYCLE_BASE_PORT ?? 0)
   if (opts.basePort === 0 && Number.isInteger(previousBase) && previousBase >= 1024) {
     const taken = await dockerPublishedPorts()
@@ -392,7 +393,8 @@ async function cmdUp(
     for (const port of stackPorts(previousBase)) {
       if (!(await portIsFree(port, taken))) free = false
     }
-    if (free) opts.basePort = previousBase
+    if (!free) throw new Error('the previous port block is busy; use another stack name')
+    opts.basePort = previousBase
   }
   if (opts.basePort === 0) opts.basePort = await findFreeBlock(57200)
   // One registry sink port per stack (base + 79, inside the block). The sink's chain file is named
@@ -401,13 +403,29 @@ async function cmdUp(
   if (opts.registryUrl === '') {
     opts.registryUrl = `http://host.docker.internal:${String(opts.basePort + 79)}`
   }
-  const sinkPort = new URL(opts.registryUrl).port
+  const url = new URL(opts.registryUrl)
+  if (
+    url.protocol !== 'http:' ||
+    !['localhost', '127.0.0.1', '[::1]', 'host.docker.internal'].includes(url.hostname) ||
+    !url.port ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error('--registry-url must be a local HTTP origin with an explicit port')
+  }
+  const sinkPort = url.port
   const chainFile = join(tmpdir(), `p189-erasure-registry-${sinkPort}.ndjson`)
   const reuseCredentials =
     previous !== null &&
     previous.ERASURE_REGISTRY_URL === opts.registryUrl &&
     Boolean(previous.ERASURE_REGISTRY_TOKEN) &&
     Boolean(previous.ERASURE_REGISTRY_KEY)
+  if (previous?.ERASURE_REGISTRY_KEY && !reuseCredentials) {
+    throw new Error('the registry origin changed; use another stack name to preserve the chain')
+  }
   if (existsSync(chainFile) && !reuseCredentials) {
     throw new Error(
       `${chainFile} already exists (a sink chain from another run, keyed to another stack); ` +
@@ -425,9 +443,14 @@ async function cmdUp(
 
   // Workdir: a snapshot of supabase/ with a unique project id and port block.
   const source = join(repoRoot, 'supabase')
+  mkdirSync(dirname(opts.workdir), { recursive: true })
+  if (opts.explicitWorkdir) {
+    // Exclusive creation also rejects an existing file, directory, symlink or junction.
+    mkdirSync(opts.workdir)
+  } else {
+    opts.workdir = mkdtempSync(opts.workdir + '-')
+  }
   const target = join(opts.workdir, 'supabase')
-  rmSync(target, { recursive: true, force: true })
-  mkdirSync(opts.workdir, { recursive: true })
   cpSync(source, target, {
     recursive: true,
     filter: (path) => !/[\\/](\.temp|\.branches|snippets)([\\/]|$)/.test(path),
@@ -575,7 +598,14 @@ async function stopStack(
     `stopping ${plan.projectId} (${plan.containerIds.length} containers; volumes are preserved) ...`,
   )
   // Exactly one stack, by working directory. No --all, no --no-backup.
-  const stopped = await runSupabase(['stop', '--workdir', plan.workdir])
+  // Use the project ID proved by the container plan even if config.toml changed after startup.
+  const stopped = await runSupabase([
+    'stop',
+    '--project-id',
+    plan.projectId,
+    '--workdir',
+    plan.workdir,
+  ])
   if (stopped.code !== 0)
     log(`supabase stop exit ${stopped.code}: ${stopped.stderr.trim().split(/\r?\n/).pop()}`)
 
@@ -712,7 +742,7 @@ async function cmdRun(
   if (noStack) {
     // No database: the command and everything it starts are still recorded and cleaned up, but no
     // stack is started, reused or stopped.
-    if (entry0 && entry0.state === 'running') {
+    if (entry0 && (entry0.state !== 'stopped' || entry0.registryChainFile)) {
       throw new Error(`ledger entry "${base.name}" is running; use another --name`)
     }
     writeEntry({
@@ -862,7 +892,7 @@ function upOptions(flags: Map<string, string | true>): UpOptions {
       : defaultWorkdir(name)
   const registryUrl =
     typeof flags.get('registry-url') === 'string' ? (flags.get('registry-url') as string) : ''
-  return { name, basePort, workdir, registryUrl }
+  return { name, basePort, workdir, explicitWorkdir: flags.has('workdir'), registryUrl }
 }
 
 async function main(): Promise<number> {
