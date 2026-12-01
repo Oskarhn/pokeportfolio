@@ -1,8 +1,6 @@
 # Git and GitHub Workflow
 
-GitHub is both the project's history and its actual version-control workflow, not just a place
-the finished project gets uploaded. This document is the operational reference; the corresponding
-standing rules for Claude sessions live in [CLAUDE.md](../CLAUDE.md).
+Start with a branch from `main` and use a pull request for review and CI. [Release and deployment](CURRENT_STATE/RELEASE_AND_DEPLOYMENT.md) records the release controls. This guide defines the branch, merge and publication rules.
 
 ---
 

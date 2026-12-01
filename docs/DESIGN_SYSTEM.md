@@ -1,7 +1,6 @@
 # Design System
 
-Direction and conventions. Concrete tokens are added when the first screens are built — writing
-a full token table before any interface exists produces values nobody validated.
+Use these conventions when changing layout, typography or interaction. Card artwork supplies the visual detail. The interface keeps identity, value and the next action easy to scan. The [screen gallery](SCREENSHOTS.md) shows the native app on Android with test data.
 
 ---
 

@@ -1,7 +1,8 @@
 # Architecture
 
-Selected stack and the reasoning behind each choice. Decisions with lasting consequences are
-also logged in [DECISIONS.md](DECISIONS.md).
+The browser runs a React single-page app. Supabase handles identity, row-level access, financial writes and background ingestion. The native app shares selected TypeScript modules with the browser client.
+
+Read [the system diagram](#1-shape-of-the-system) first. [Backend](#3-backend-supabase) explains where access rules and writes are enforced. See the [decision log](DECISIONS.md) for the alternatives considered.
 
 ---
 
@@ -447,13 +448,14 @@ are deliberate acts through the Supabase CLI, never automatic.
 
 ## 10. Future native clients
 
-A SwiftUI or Android client would talk to the same Supabase project: same PostgREST endpoints,
-same RLS policies, same JWTs. No web-specific server sits in the path, so no API layer has to be
-built or duplicated.
+The React Native and Expo app now lives in `apps/mobile-spike`. It uses the same Supabase Auth,
+PostgREST and row-level security boundary as the web app. It imports selected TypeScript domain
+and data modules through the `@shared` alias.
 
-The one piece that would need porting is `src/domain/`. It is deliberately pure TypeScript with
-no runtime dependencies, so the formulas are readable and re-implementable, and
-FINANCIAL_MODEL.md plus its test fixtures serve as the specification. No native work happens now.
+The original architecture kept `src/domain/` free of runtime dependencies so another client could
+reuse the formulas or implement them against the [financial model](FINANCIAL_MODEL.md) and test
+fixtures. The [native status page](CURRENT_STATE/NATIVE_MOBILE.md) records the modules and flows that
+the Expo app has exercised.
 
 ---
 

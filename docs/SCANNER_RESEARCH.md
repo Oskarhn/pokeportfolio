@@ -1,17 +1,13 @@
-# Scanner — Research Note
+# Scanner research
 
-Preparatory only. The scanner is **M15, the first post-MVP milestone**; nothing here is
-implemented.
+This page starts with the August 2026 research that shaped M15, then records later experiments
+and measurements. Early proposals describe what was being evaluated on that date. Use
+[handover §7](../HANDOVER.md#7-scanner--recognition) for the recorded scanner status and
+[testing](TESTING.md) to reproduce checks in the current tree.
 
-It moved ahead of openings because every physical card is now individually tracked (D-017), which
-makes manual entry the dominant cost of using the application — a booster box is 360 searches.
-The scanner is what removes that cost.
-
-**Re-research before building.** The findings below are dated August 2026. Vision model
-availability moves quickly, and inheriting a specific model choice from a note written a year
-earlier would be exactly the wrong way to start.
-
----
+Tracking every physical copy makes manual entry expensive. The original example was a booster
+box with 360 cards to identify. M15 moved ahead of openings to address that cost (D-017).
+Check the date, device and source before applying a benchmark to a different build.
 
 ## 1. Goal
 

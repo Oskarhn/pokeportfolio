@@ -1,9 +1,6 @@
 # Launch checklist
 
-Owner-required pre-launch checklist (P101). Every item below is one of `IMPLEMENTED` /
-`ALREADY_CORRECT_AND_VERIFIED` / `NOT_APPLICABLE_WITH_EVIDENCE` / `OWNER_CONFIGURATION_REQUIRED` —
-never silently skipped. This is a release gate: no item may be marked done merely because a file
-exists for it.
+Use this checklist when evaluating launch readiness. Each item needs one of four outcomes: `IMPLEMENTED`, `ALREADY_CORRECT_AND_VERIFIED`, `NOT_APPLICABLE_WITH_EVIDENCE` or `OWNER_CONFIGURATION_REQUIRED`. Mark an item complete only when the evidence proves it. Use the [production release checklist](release/PRODUCTION_RELEASE_CHECKLIST.md) for a specific deploy.
 
 **Context that shapes several items below.** PokePortfolio is invite-only and explicitly not a
 public platform (`docs/PRODUCT_SPEC.md` §1.1). Almost the entire app requires a session

@@ -1,5 +1,7 @@
 # Planning Freeze
 
+Use this record to check whether a product decision is settled. Section 9 explains what is required to reopen it.
+
 ## FROZEN FOR INITIAL IMPLEMENTATION — 2026-08-16
 
 Planning is complete. Implementation has an authoritative target.

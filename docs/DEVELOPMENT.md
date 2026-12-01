@@ -1,6 +1,6 @@
 # Development Environment
 
-Target: Windows 11 with PowerShell. Nothing here should be machine-specific.
+Set up a checkout, run the web app and choose the right test suite. Examples include Windows with PowerShell. The [native development guide](../apps/mobile-spike/README.md) covers Expo and device builds. For a deployment, use the [release checklist](release/PRODUCTION_RELEASE_CHECKLIST.md).
 
 ---
 
@@ -44,36 +44,38 @@ publishes 7.x support.
 
 ## 2. First-time setup
 
-```bash
+Install the pinned packages from the repository root. For a local backend, start Supabase and
+read its connection details.
+
+```sh
 corepack enable
-pnpm install
-cp .env.example .env.local
+pnpm install --frozen-lockfile
+pnpm db:start
+pnpm exec supabase status -o env
 ```
 
-Then fill `.env.local` with values from the Supabase project dashboard. `.env.local` is
-gitignored and must never be committed.
+Copy [.env.example](../.env.example) to `.env.local`. Set the app URL and the publishable key
+from the **local** stack, then run `pnpm dev`. The file is ignored by Git. Keep it out of commits.
 
-| Variable | Client-visible | Purpose |
-|---|---|---|
-| `VITE_SUPABASE_URL` | yes | Project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | yes | Publishable key (M6, D-039; formerly `VITE_SUPABASE_ANON_KEY`/the legacy anon key) — public by design, RLS is the gate |
-| `SUPABASE_PROJECT_REF` | no | CLI target for migrations |
+| Variable | Use |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Client API URL. For local development, use the stack's loopback API URL. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Public client key. Row-level security controls access to each user's records. |
+| `VITE_SUPABASE_PROJECT_REF` | Public project identity used where a build needs the project ref. See [.env.example](../.env.example). |
+| `SUPABASE_PROJECT_REF` | CLI target for migrations. Only set it for the intended operator workflow. |
 
-`pnpm test:db` additionally reads `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
-`SUPABASE_SERVICE_ROLE_KEY` from the process environment (not `.env.local` — these are shell
-exports, deliberately not part of the app's own env file, and deliberately still the legacy names:
-this is what `supabase status -o env` actually prints for the **local** stack, which has not
-changed). Locally: `pnpm db:start`, then export the three values from
-`pnpm exec supabase status -o env`. In CI, the `db-tests` job exports them itself from the
-ephemeral stack it starts — see `.github/workflows/ci.yml`. The service-role value here is the
-**local** stack's well-known development key, not a production secret; it is still never written
-to a committed file.
+### Database test variables
 
-The Supabase secret key is **never** placed in any `.env` file in this repository. It lives only
-in the Edge Function environment, injected by the platform as `SUPABASE_SECRET_KEYS` on
-`pokeportfolio-dev` (M6) — `supabase/functions/_shared/service-key.ts` reads it, falling back to
-the legacy `SUPABASE_SERVICE_ROLE_KEY` only for the local stack. Any variable without the `VITE_`
-prefix is unreachable from the browser bundle, which makes the split reviewable at a glance.
+`pnpm test:db` reads `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`
+from the shell. `DB_URL` enables the direct Postgres checks. Export the local values from
+`pnpm exec supabase status -o env` for that test run. The `db-tests` CI job does this for the
+temporary stack it starts. The [local-target guard](TESTING.md#91-destructive-suites-only-run-against-a-local-stack-p203)
+rejects hosted test targets.
+
+Keep the service-role value in the test process environment. Browser variables use the `VITE_`
+prefix and must contain only public configuration. Hosted Edge Functions receive their
+server-side keys from the platform as `SUPABASE_SECRET_KEYS`. The service-key helper supports
+the legacy `SUPABASE_SERVICE_ROLE_KEY` for local development.
 
 ---
 
@@ -93,7 +95,7 @@ Live since M1/M2:
 | `pnpm lint:fix` | ESLint, auto-fix |
 | `pnpm format` | Prettier, write |
 | `pnpm format:check` | Prettier, check only (CI uses this) |
-| `pnpm test` | Domain and property tests (`tests/financial/`, no infrastructure) |
+| `pnpm test` | Vitest unit, property and configuration tests. Includes `tests/financial/`. |
 | `pnpm test:watch` | Vitest in watch mode |
 | `pnpm test:e2e` | Playwright (`tests/e2e/`); builds and serves production first |
 | `pnpm check` | typecheck + lint + format:check + test — the pre-commit gate |

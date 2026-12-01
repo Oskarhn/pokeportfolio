@@ -1,9 +1,6 @@
 # Scanner matching domain (M15, P67)
 
-Deterministic layer between a noisy OCR/visual observation and the EXISTING canonical catalog
-identity (`cards.id`; variants are chosen later by the user, never fabricated here). Pure
-TypeScript — no React, no Supabase, no network. P68 integrates this with the camera UI; nothing
-here mutates the Portfolio, ever.
+The scanner domain turns OCR and visual observations into candidates for an existing catalogue card (`cards.id`). The user selects the variant later. These modules are pure TypeScript. Camera access, network calls and portfolio writes happen outside this layer. [Scanner research](../../../docs/SCANNER_RESEARCH.md) explains the matching choices.
 
 ## Module map
 

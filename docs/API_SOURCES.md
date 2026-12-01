@@ -1,8 +1,6 @@
 # External Data Sources and Services
 
-One entry per candidate. Status is one of **Selected**, **Fallback**, **Rejected**, **Evaluating**.
-
-No API keys, tokens or credentials appear in this file, ever.
+Start here when a card image, price or exchange rate depends on an outside provider. Each entry explains what the provider supplies, how the app uses it and what limits apply. Selected providers are in use for the stated purpose. Fallback, Rejected and Evaluating describe the remaining options. Keep credentials out of this document.
 
 ---
 

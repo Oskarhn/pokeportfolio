@@ -1,8 +1,6 @@
 # Security Model
 
-Proportionate to what this is: a private application for 1–10 known users holding personal
-financial records and a valuable physical-asset inventory. Not enterprise compliance; not
-security theatre either.
+PokePortfolio is invite-only and designed for 1–10 known users. Their records include personal finances and the inventory of a physical collection. This document defines who can access those records and where the project enforces that boundary. For incidents or recovery, see [security operations](security/README.md).
 
 ---
 

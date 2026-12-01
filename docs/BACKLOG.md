@@ -1,7 +1,6 @@
 # Backlog
 
-Work not currently scheduled. Themes, not microtasks. Scheduled work lives in
-[ROADMAP.md](ROADMAP.md).
+This list holds work without a delivery slot. The [roadmap](ROADMAP.md) owns scheduled phases. Keeping an idea here does not change the agreed scope.
 
 ---
 

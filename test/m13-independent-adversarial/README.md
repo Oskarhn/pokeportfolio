@@ -1,13 +1,6 @@
 # M13 independent adversarial export/backup contract (P37)
 
-Implementation-blind adversarial contract suite for **M13 — Export and backup**. Written against
-current `origin/main` plus the canonical documents (ROADMAP "M13", PRODUCT_SPEC §4.12,
-DATA_MODEL, FINANCIAL_MODEL, SECURITY, TESTING, DECISIONS D-025/D-070) and the pre-implementation
-research dossier — WITHOUT reading any concurrent implementation branch.
-
-Test-only: no file under `src/` or `supabase/` is touched. The suite cannot make `main` red:
-its default-test/db-test include lists never reach this directory, and every database- or
-implementation-dependent case gates itself on explicit runtime probes.
+This suite tests the M13 export and backup contract. It was written from the M13 specification, data model, financial model, security rules, test plan, D-025, D-070 and the pre-implementation research. The authors did not inspect a concurrent implementation branch. The suite is outside the standard unit and database test discovery paths. Database and implementation cases use explicit runtime probes.
 
 Run:
 

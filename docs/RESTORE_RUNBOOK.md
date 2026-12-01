@@ -1,9 +1,6 @@
 # Disaster recovery: restore runbook
 
-Owns: the ordered procedure for turning a `pnpm db:backup` backup (`docs/DEVELOPMENT.md` §4) back
-into an application-correct, non-degraded database, and the validation gates that must pass before
-anyone treats a restore as trustworthy. Written by P137; closes P130-07 for the scope stated below
-and fixes the cron-hardcode hazard it was blocked on (P130-12).
+Use this runbook after taking a backup with `pnpm db:backup`. Follow the steps in order and check the required evidence before promoting a restore. The procedure covers the recovery gap in P130-07 and the cron target issue in P130-12. See [development](DEVELOPMENT.md) for backup commands and [security operations](security/README.md) for erasure and incident procedures.
 
 **Two claims this document can make, and one it cannot yet:**
 

@@ -1,9 +1,7 @@
 # Native mobile spike: decision record
 
-> **PROVISIONAL. OWNER APPROVAL REQUIRED.**
-> Nothing in this document, and nothing in `apps/mobile-spike/`, is an approved product decision.
-> The owner has **not** selected the final navigation, the visual direction or the app icon. The
-> proposals in `docs/design/p154/` (on branch `design/p154-native-mobile-redesign-blueprint`, not in this line) are untouched and remain proposals.
+This is the record of the P158 feasibility spike. It explains the native framework and scope decisions at the time. The [native status page](../CURRENT_STATE/NATIVE_MOBILE.md) tracks the app that grew from the spike.
+
 
 ## What this spike is
 

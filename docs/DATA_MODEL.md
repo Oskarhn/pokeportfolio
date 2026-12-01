@@ -1,7 +1,14 @@
 # Data Model
 
-Conceptual and relational model. PostgreSQL 15+ via Supabase.
-Companion to [FINANCIAL_MODEL.md](FINANCIAL_MODEL.md), which owns all monetary semantics.
+Start with [ownership classes](#1-ownership-classes) to understand access rules, then find the table or lifecycle involved in your change. This document owns the PostgreSQL schema and database invariants. The [financial model](FINANCIAL_MODEL.md) owns the meaning and calculation of money.
+
+| Area | Read |
+| --- | --- |
+| Tables and relationships | [Schema overview](#2-schema-overview) |
+| Public card identities and prices | [Shared catalog](#3-shared-catalog) and [market data](#4-market-data) |
+| Collection, ledger and lots | [User-private core](#5-user-private-core) |
+| Value snapshots and cached reads | [Derived cache](#6-derived-cache) |
+| Record transitions and removal | [Lifecycle guarantees](#8-lifecycle-guarantees), [deletion and correction](#9-deletion-and-correction-semantics), and [account deletion](#account-deletion-lifecycle-p189) |
 
 ---
 

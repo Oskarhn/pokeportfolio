@@ -1,15 +1,6 @@
 # M16 independent openings adversarial contract (P52)
 
-Implementation-blind adversarial contract suite for **M16 — Openings**. Written against
-current `origin/main` (`92b238c`) plus the canonical documents — FINANCIAL_MODEL §4/§5/§8
-(E1–E5, E13), DATA_MODEL §5.6–§5.8/§8/§9, DECISIONS D-002/D-021/D-060/D-061/D-084/D-085,
-SECURITY, TESTING, PRODUCT_SPEC §4.7, UX_FLOWS F5 — and output_44's pre-implementation
-research (its uncertain details independently re-derived, arithmetic corrected) WITHOUT
-reading any concurrent implementation branch.
-
-Test-only: no file under `src/` or `supabase/` is touched. The suite cannot make `main`
-red: the standard vitest include lists never reach this directory, and every
-database-backed case gates itself on explicit runtime probes.
+These tests check the M16 openings contract against the documented financial examples, lifecycle, security rules and user flow F5. The baseline was `92b238c`. The authors used the pre-implementation research as a starting point, then checked its uncertain details and arithmetic independently. The standard Vitest suites do not discover this directory. Database cases check their runtime prerequisites.
 
 Run:
 
