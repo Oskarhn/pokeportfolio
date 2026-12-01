@@ -57,7 +57,11 @@ const VIA_HARNESS = [
 /**
  * Shared modules that carry the guard for their callers (checked separately below).
  */
-const GUARDED_LIBRARIES = ['scripts/lib/psql-exec.mjs', 'scripts/lib/local-target.mjs'] as const
+const GUARDED_LIBRARIES = [
+  'scripts/lib/psql-exec.mjs',
+  'scripts/lib/local-target.mjs',
+  'scripts/test-lifecycle/lifecycle.ts',
+] as const
 
 /**
  * Tools that mention a backend variable but are deliberately NOT local-only. Each reason is the
@@ -151,6 +155,12 @@ describe('every tool that can reach a service-role key or a direct database is c
 
   it('the P200 duplicate guard module is gone: there is exactly one definition of "local"', () => {
     expect(existsSync(join(repoRoot, 'scripts/lib/local-stack-guard.mjs'))).toBe(false)
+  })
+
+  it('lifecycle validates derived and restored connection details with the canonical guard', () => {
+    const source = read('scripts/test-lifecycle/lifecycle.ts')
+    expect(source).toContain("from '../lib/local-target.mjs'")
+    expect(source.match(/assertLocalTestTarget\(env\)/g)).toHaveLength(2)
   })
 
   it('psql-exec guards every path, not only the docker fallback', () => {
