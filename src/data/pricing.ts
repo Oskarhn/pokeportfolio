@@ -49,45 +49,51 @@ interface SearchPricesFunctionBody {
 export const SEARCH_PRICES_MAX_CARD_IDS = 20
 const MAX_CARD_IDS = SEARCH_PRICES_MAX_CARD_IDS
 
-/** Bounded batch (<=20 cards) — never one request per visible card (prompt §48). Silently returns
- *  an empty map on failure: pricing is a secondary enhancement and must never break Search/Card
- *  Detail's primary catalog browsing (prompt §80). */
-export async function searchPrices(
+/** One bounded request. Catalog callers may distinguish a failed lookup from an empty result. */
+export async function fetchCatalogPrices(
   cardIds: string[],
   useEuPricing: boolean,
 ): Promise<Map<string, SearchPriceResult>> {
   const bounded = cardIds.slice(0, MAX_CARD_IDS)
   if (bounded.length === 0) return new Map()
 
-  try {
-    const invoked = await supabase.functions.invoke('search-prices', {
-      body: { cardIds: bounded, useEuPricing },
-    })
-    const body = invoked.data as SearchPricesFunctionBody | null
-    if (invoked.error || !body?.ok || !body.results) return new Map()
-    // A bare JSON integer this client cannot hold was quoted by the transport guard, which turns a
-    // number the function ALREADY rounded (`Number(bigint)`) into exact-looking digits. A price
-    // cannot be trusted after that: no prices, like any other malformed response (D-164).
-    if (invoked.response?.headers.get(EXACT_TRANSPORT_REWRITE_HEADER) != null) return new Map()
-
-    return new Map(
-      body.results.map((r) => [
-        r.cardVariantId,
-        {
-          cardVariantId: r.cardVariantId,
-          cardId: r.cardId,
-          priceState: r.priceState,
-          provider: r.provider,
-          sourceCurrency: r.sourceCurrency,
-          sourceValueMinor: parseNullableMinorUnits(r.sourceValueMinor),
-          valueNokMinor: parseNullableMinorUnits(r.valueNokMinor),
-          providerUpdatedAt: r.providerUpdatedAt,
-        },
-      ]),
-    )
-  } catch {
-    return new Map()
+  const invoked = await supabase.functions.invoke('search-prices', {
+    body: { cardIds: bounded, useEuPricing },
+  })
+  const body = invoked.data as SearchPricesFunctionBody | null
+  if (invoked.error || !body?.ok || !Array.isArray(body.results)) {
+    throw new Error('Catalog price lookup unavailable')
   }
+  // A bare JSON integer this client cannot hold was quoted by the transport guard, which turns a
+  // number the function ALREADY rounded (`Number(bigint)`) into exact-looking digits. A price
+  // cannot be trusted after that: no prices, like any other malformed response (D-164).
+  if (invoked.response?.headers.get(EXACT_TRANSPORT_REWRITE_HEADER) != null) {
+    throw new Error('Catalog price payload could not be read exactly')
+  }
+
+  return new Map(
+    body.results.map((r) => [
+      r.cardVariantId,
+      {
+        cardVariantId: r.cardVariantId,
+        cardId: r.cardId,
+        priceState: r.priceState,
+        provider: r.provider,
+        sourceCurrency: r.sourceCurrency,
+        sourceValueMinor: parseNullableMinorUnits(r.sourceValueMinor),
+        valueNokMinor: parseNullableMinorUnits(r.valueNokMinor),
+        providerUpdatedAt: r.providerUpdatedAt,
+      },
+    ]),
+  )
+}
+
+/** Preserve the existing empty-map fallback for callers without a separate error state. */
+export function searchPrices(
+  cardIds: string[],
+  useEuPricing: boolean,
+): Promise<Map<string, SearchPriceResult>> {
+  return fetchCatalogPrices(cardIds, useEuPricing).catch(() => new Map())
 }
 
 /** Thin re-export over the pure `src/domain/pricing-summary.ts` implementation — kept here so

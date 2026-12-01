@@ -28,11 +28,18 @@ function priceText(summary: CardPriceSummary | undefined): string | null {
 export function CardResultCard({
   card,
   priceSummary,
+  priceState,
 }: {
   card: CatalogSearchResult
   priceSummary?: CardPriceSummary
+  priceState?: 'loading' | 'unavailable' | 'settled'
 }) {
-  const price = priceText(priceSummary)
+  const price =
+    priceState === 'loading'
+      ? 'Loading market price…'
+      : priceState === 'unavailable'
+        ? 'Market price unavailable'
+        : (priceText(priceSummary) ?? (priceState === 'settled' ? 'No NOK market price' : null))
   return (
     <div className="group relative rounded-xl p-1.5 hover:bg-slate-800/60">
       <Link
@@ -52,7 +59,7 @@ export function CardResultCard({
           <p className="truncate text-xs text-slate-500">
             {card.rarity ?? (card.category === 'Energy' ? 'Energy' : '—')} · #{card.localId}
           </p>
-          {price ? <p className="truncate text-xs font-medium text-slate-300">{price}</p> : null}
+          {price ? <p className="text-xs font-medium text-slate-300">{price}</p> : null}
         </div>
       </Link>
       <div className="mt-1.5 flex items-center justify-between">
