@@ -747,13 +747,8 @@ jobs:
         env:
           PLAYWRIGHT_AUTHENTICATED_E2E: '1'
 
-      - name: Upload authenticated-E2E Playwright report on failure
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: playwright-report-authenticated
-          path: playwright-report
-          retention-days: 7
+      # Authenticated traces may include session material. Retain redacted container
+      # diagnostics and the test summary only.
 
       - name: Collect Supabase container logs
         if: failure()
