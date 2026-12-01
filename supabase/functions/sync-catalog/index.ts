@@ -240,10 +240,10 @@ Deno.serve(async (request: Request): Promise<Response> => {
   let cardsUpserted = 0
   let variantsUpserted = 0
   const failures: string[] = []
-  const seenCardTcgdexIds: string[] = []
+  const listedCardIds = [...new Set(setDetail.cardIds)]
 
   const results = await mapWithConcurrency(
-    setDetail.cardIds,
+    listedCardIds,
     CARD_FETCH_CONCURRENCY,
     async (tcgdexCardId) => {
       const card = await fetchCardDetail(language as Language, tcgdexCardId)
@@ -254,14 +254,13 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const nowIso = new Date().toISOString()
   for (let i = 0; i < results.length; i++) {
     const result = results[i]!
-    const tcgdexCardId = setDetail.cardIds[i]!
+    const tcgdexCardId = listedCardIds[i]!
     if (result.status === 'rejected') {
       const message = result.reason instanceof Error ? result.reason.message : 'unknown error'
       failures.push(`${tcgdexCardId}: ${message}`)
       continue
     }
     const card: ProviderCard = result.value
-    seenCardTcgdexIds.push(card.tcgdexCardId)
 
     const { data: cardRow, error: cardError } = await db
       .from('cards')
@@ -314,21 +313,12 @@ Deno.serve(async (request: Request): Promise<Response> => {
     }
   }
 
-  // Cards TCGdex no longer lists for this set are deactivated, never deleted (M5 prompt §19/§59) —
-  // a holding pointing at a deactivated variant stays valid, it just stops appearing in search.
-  if (seenCardTcgdexIds.length > 0) {
-    await db
-      .from('cards')
-      .update({ is_active: false })
-      .eq('set_id', set.id)
-      .eq('language', language)
-      .not('tcgdex_card_id', 'in', `(${seenCardTcgdexIds.map((id) => `"${id}"`).join(',')})`)
-  }
-
+  // A set listing is a positive discovery feed. An omission can be temporary, even when every
+  // returned detail succeeds. Catalog retirement needs separately verified evidence.
   const status = failures.length === 0 ? 'succeeded' : cardsUpserted > 0 ? 'succeeded' : 'failed'
   await recordRun(
     status,
-    { cardsSeen: setDetail.cardIds.length, cardsUpserted, variantsUpserted },
+    { cardsSeen: listedCardIds.length, cardsUpserted, variantsUpserted },
     setDetail.series.tcgdexSeriesId,
     failures.length > 0 ? failures.slice(0, 20).join('; ') : null,
   )
@@ -337,7 +327,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
     ok: true,
     language,
     setId,
-    cardsSeen: setDetail.cardIds.length,
+    cardsSeen: listedCardIds.length,
     cardsUpserted,
     variantsUpserted,
     failureCount: failures.length,
