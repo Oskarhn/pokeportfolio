@@ -56,6 +56,10 @@ const PASSWORD = `p203-${randomUUID()}`
 const QUANTITY = 2
 const UNIT_PRICE_INPUT = '50,00'
 const TOTAL_MINOR = '10000' // 2 x 50.00 NOK
+// Match the current and upcoming P199 wording while keeping the exact NOK assertion.
+const HOLDING_COST = /^(?:Total paid|Cost of the copies you hold):/
+const EXPECTED_HOLDING_COST = /^(?:Total paid|Cost of the copies you hold): 100,00\s*NOK$/
+const ZERO_HOLDING_COST = /^(?:Total paid|Cost of the copies you hold): 0(?:[,.]00)?\s*NOK$/
 const PROVIDER_EUR_MINOR = 1000 // EUR 10.00 per card
 const EUR_NOK_RATE = '11.50000000'
 const MARKET_VALUE = /230,00/ // 2 x EUR 10.00 x 11.5
@@ -284,7 +288,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
     await page.goto('/portfolio')
     await expect(page.getByText(CARD_NAME).first()).toBeVisible()
     await page.goto(`/portfolio/${holdingId}`)
-    await expect(page.getByText(/Total paid: 100,00\s*NOK/)).toBeVisible()
+    await expect(page.getByText(EXPECTED_HOLDING_COST)).toBeVisible()
     const lot = await lotCostMinor(holdingId)
     expect(lot).toEqual({ unit: '5000', state: 'known' })
   })
@@ -313,7 +317,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
     await expect(page.getByText(/Trend/)).toBeVisible()
     await expect(page.getByText(/EUR/)).toBeVisible()
     await expect(page.getByText(/as of /)).toBeVisible()
-    await expect(page.getByText(/Total paid: 100,00\s*NOK/)).toBeVisible()
+    await expect(page.getByText(EXPECTED_HOLDING_COST)).toBeVisible()
   })
 
   await test.step('a price that has not refreshed for ten days is still shown, marked stale, and cost is untouched', async () => {
@@ -327,7 +331,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
     await expect(page.getByText(MARKET_VALUE).first()).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText('stale', { exact: true })).toBeVisible()
     await expect(page.getByText(/price hasn.t refreshed recently/)).toBeVisible()
-    await expect(page.getByText(/Total paid: 100,00\s*NOK/)).toBeVisible()
+    await expect(page.getByText(EXPECTED_HOLDING_COST)).toBeVisible()
   })
 
   await test.step('with the price gone the value is absent again, never zero and never the cost', async () => {
@@ -341,7 +345,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
     })
     await expect(page.getByText(MARKET_VALUE)).toHaveCount(0)
     await expect(page.getByText('stale', { exact: true })).toHaveCount(0)
-    await expect(page.getByText(/Total paid: 100,00\s*NOK/)).toBeVisible()
+    await expect(page.getByText(EXPECTED_HOLDING_COST)).toBeVisible()
   })
 
   await test.step('the price comes back: fresh again, with its source', async () => {
@@ -362,13 +366,13 @@ test('a new person goes from an invitation to a valued holding, and the session 
   })
 
   await test.step('a manual valuation replaces the market value but never touches cost', async () => {
-    await page.getByLabel('Set manual value (NOK)').fill('2500')
+    await page.getByLabel(/^Set manual value(?: per copy)? \(NOK\)$/).fill('2500')
     await page.getByRole('button', { name: 'Set', exact: true }).click()
     await expect(page.getByText(/Your own estimate, not a market price/)).toBeVisible({
       timeout: 20_000,
     })
     await expect(page.getByText(/Cardmarket, via TCGdex/)).toHaveCount(0)
-    await expect(page.getByText(/Total paid: 100,00\s*NOK/)).toBeVisible()
+    await expect(page.getByText(EXPECTED_HOLDING_COST)).toBeVisible()
 
     expect(await lotCostMinor(holdingId)).toEqual({ unit: '5000', state: 'known' })
     const { data, error } = await service
@@ -443,7 +447,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
     await page.goto(`/portfolio/${added.id}`)
     await expect(page.getByText('No market value available yet for this card.')).toBeVisible()
     await expect(page.getByText('No recorded cost for any lot')).toBeVisible()
-    await expect(page.getByText(/Total paid: 0/)).toHaveCount(0)
+    await expect(page.getByText(ZERO_HOLDING_COST)).toHaveCount(0)
 
     const { counts, summary } = await ownTotals()
     expect(String(counts.physical_card_count)).toBe('5')
@@ -474,7 +478,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
       await expect(otherPage.getByText(/100,00/)).toHaveCount(0)
       await otherPage.goto(`/portfolio/${holdingId}`)
       await expect(otherPage.getByText(CARD_NAME)).toHaveCount(0)
-      await expect(otherPage.getByText(/Total paid/)).toHaveCount(0)
+      await expect(otherPage.getByText(HOLDING_COST)).toHaveCount(0)
     } finally {
       await context.close()
     }
@@ -514,7 +518,7 @@ test('a new person goes from an invitation to a valued holding, and the session 
     await page.getByRole('button', { name: /sign in/i }).click()
     await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 })
     await page.goto(`/portfolio/${holdingId}`)
-    await expect(page.getByText(/Total paid: 100,00\s*NOK/)).toBeVisible()
+    await expect(page.getByText(EXPECTED_HOLDING_COST)).toBeVisible()
     await expect(page.getByText(MARKET_VALUE).first()).toBeVisible()
   })
 
