@@ -2517,3 +2517,31 @@ failure needs a test that proves the request can leave the browser.
 ## 2026-10-09 — The proof that almost passed for the wrong reason (P197B)
 
 The deletion proof needed the Production registry's operator token and HMAC key, and nobody had them. Recovering them surfaced four things that would each have produced a false green or a false red. First, a tool session reported "Wrangler is logged in to the right account" while the owner's own shell said it was not: the desktop app is an MSIX package and redirects its processes' `%APPDATA%` writes, so the OAuth login the session saw existed only in the package store. The account guard in the owner's shell was right and was kept strict; the diagnostic was changed to say *why* it refused (masked ids, classified cause). Second, a diagnostic added to explain a rejected confirmation echoed 40 of 48 characters of a pasted token; typed text is now never echoed and the token was rotated. Third, an empty ledger cannot prove which HMAC key the Worker holds, so the key was replaced once, on the provably empty ledger and after a measured 15-minute silence (a Durable Object that keeps receiving requests keeps its old key), making its provenance known by construction. Fourth, and the one that mattered: the Supabase secret `ERASURE_REGISTRY_TOKEN` was not the Worker's append token. The Worker answered 403 to the saved append token on a read route (valid, wrong role) while the SHA-256 of the Edge secret differed, so every real deletion would have stopped at the registry stage after being sent. It was found by a read-only pairing check before anything was deleted. One more near-miss: the tool's final prompt exits silently with code 130 on Ctrl+C, which looked like a crash; the account and the registry head were read independently to prove no request had been sent before the run was repeated. Lesson: a proof that depends on credentials nobody has needs a check for each link (login, role, key provenance, token pairing) that can fail without side effects, and it must say which link failed.
+
+## 2026-10-10 — CI wall time, and what "green" was hiding (P210)
+
+CI took about 22 minutes because two jobs each ran one long serial chain: Browser E2E (about 15 min)
+inside `build-and-test`, and the authenticated browser journey (about 10 min) after the database
+suites inside `db-tests`. Splitting them behind unchanged required check names (aggregator jobs that
+need every part to have succeeded) brought the wall time of a green run to 858 s (static-checks 286 s,
+Browser E2E shards 212/435/560 s, db-suites 645 s, authenticated-e2e 808 s); the first split run before
+the fixes below was 820 s. A shard failing fails `build-and-test`: the same run showed a red
+`static-checks` giving a red aggregator in 11 s. What the split does not do: the authenticated suite is
+still one runner (808 s is now the critical path), and Playwright's `--shard` balances by test count,
+not duration (212 s against 560 s).
+
+Three things surfaced on the way, each cheaper to find by measuring than by arguing:
+
+- **The secret scan reads every remote branch.** `gitleaks detect` runs on a full clone, so one
+  superseded branch of mine that still contained a rewritten commit made the scan of every other
+  PR fail, in jobs that had nothing to do with it. Deleting a superseded branch is part of
+  superseding it.
+- **Waiting for a backoff in real time is the expensive way to test an error state.** 104 error-state
+  cells per browser project waited out react-query's 1+2+4 s retry delays; adding WebKit to the
+  matrix would have added ~20 min of CI. The page's timers now run on Playwright's fast-forwardable
+  clock, advanced between short real waits (each retry is still a real mocked round trip): all 234
+  error cells on three engines pass in ~3 min.
+- **Starting two stacks per run doubles registry pulls.** `public.ecr.aws` answered "toomanyrequests:
+  Rate exceeded" to a Supabase start (the "infrastructure" failure P202 saw twice). The start is now
+  retried up to three times with the partial containers stopped in between; tests are not retried by
+  it.
