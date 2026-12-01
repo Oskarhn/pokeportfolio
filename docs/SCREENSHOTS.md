@@ -23,11 +23,3 @@ was verified on Android and what remains to be tested on iOS.
 The search capture uses an earlier UI. For the exercise behind it, see the
 [Android Price Check record](mobile/P169_NATIVE_PRICE_CHECK.md). For large text, dark and light
 appearance, and missing-value cases, see the [device review](mobile/P179_OWNER_UI_REVIEW.md).
-
-## Collection design preview
-
-This browser capture shows the proposed collection layout at 390 px. It uses the React Native
-screen components and synthetic holdings. The design preview is separate from the Android device
-captures above. It does not identify a released build.
-
-<img src="images/collection-design-preview.webp" width="280" alt="Proposed collection layout with card artwork, a plain value summary, and rows sorted by recently added">
