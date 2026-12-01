@@ -166,3 +166,10 @@ scratch/
 # Wrangler local state (P195 registry Worker)
 .wrangler/
 .dev.vars
+
+# P203: pnpm release:evidence output (per-commit verification reports).
+release-evidence/
+
+# P203: CI test-result and failure-diagnostics output (junit, playwright json, container logs).
+ci-results/
+ci-diagnostics/

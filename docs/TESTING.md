@@ -1465,19 +1465,35 @@ elsewhere in this document are deliberately NOT here.
 ```
 native-checks   install (root + apps/mobile-spike) → stage scanner assets (index from the repo,
                 model by pinned revision + SHA-256, cached) → native typecheck → lint → unit suites
-build-and-test  install → typecheck → lint → format → domain + property tests → build
-                → platform build verifier (dist/_headers, dist/sw.js artefact gate, P139)
-                → link/route checker (static dist/ mode, P139)
-                → browser E2E (desktop + iPhone, placeholder backend) → secret scan
-db-tests        supabase start → db reset → grant-audit → hostile-grant convergence
+build-and-test  = static-checks + browser-e2e (3 shards)            [aggregator, P210]
+  static-checks   install → typecheck → lint → format → domain + property tests → build
+                  → platform build verifier (dist/_headers, dist/sw.js artefact gate, P139)
+                  → link/route checker (static dist/ mode, P139) → secret scan
+  browser-e2e     install → browsers → playwright --shard=N/3 (desktop + iPhone + desktop WebKit
+                  for the p202/p210 specs, placeholder backend); each shard builds its own app
+db-tests        = db-suites + authenticated-e2e                     [aggregator, P210]
+  authenticated-e2e  own stack → cron off → timeouts → redeem-invitation reachable
+                  → authenticated E2E (real sign-in, real local Supabase, §6b, P139)
+  db-suites       supabase start → db reset → grant-audit → hostile-grant convergence
                 → assert redeem-invitation is reachable → database + authorization suites
-                → authenticated E2E (real sign-in, real local Supabase, §6b, P139)
                 → independent M12 adversarial suite (typecheck + execution + perf audit)
                 → portfolio/snapshot/storage performance benchmarks
                 → independent M13 adversarial suite (typecheck + execution) → export perf audit
                 → independent M16 adversarial suite (execution, P139 — see §11)
                 → generate types
 ```
+
+**Aggregated required checks (P210).** The three required check NAMES are unchanged
+(`build-and-test`, `db-tests`, `native-checks`; the Production release verifies them by name,
+`scripts/lib/release-verify.mjs`). The first two are aggregator jobs that `needs` the parallel jobs
+above with `if: always()` and run `scripts/ci/require-jobs.mjs`, which fails unless every needed
+job **succeeded**; skipped, cancelled, missing and unexpected jobs fail it
+(`tests/ops/ci-require-jobs.test.ts`). A matrix job's result is the combination of all its shards,
+so one red shard fails `build-and-test`. `tests/config/ci-workflow-hardening.test.ts` fails if a
+job is added without being listed in an aggregator, if `continue-on-error` appears, or if the full
+Browser E2E or the authenticated run is dropped or duplicated. Measured effect: docs/PROJECT_JOURNAL.md
+"P210". To change the shard count, change both `matrix.shard` and the `/3` in the Playwright command,
+which that test pins together.
 
 `native-checks` (P190) is deliberately light: no emulator, no Android SDK, no credentials, no Supabase
 stack. The native backend suite (`test:backend`), device journeys and the Android/iOS builds stay local
@@ -1502,6 +1518,48 @@ refactor could make them vacuous. Asserting a nonsense token comes back `400` fr
 proves the thing under test is actually there.
 
 Migrations are applied deliberately through the Supabase CLI, never automatically from CI.
+
+### 10.1 Release evidence report (P203)
+
+`pnpm release:evidence [--run required|all|<gate,...>] [--sha <40-hex>] [--no-ci]` writes a non-secret
+per-commit report to `release-evidence/<sha12>.md` and `.json` (gitignored): the exact commit and
+whether the tree is clean, the local gates it ran on that commit (typecheck, lint, format, unit
+tests, build; optionally Browser E2E and the DB suites) with durations and redacted failure tails,
+the status of `build-and-test`, `db-tests` and `native-checks` on that exact SHA read through
+`gh api`, the declared standing gaps (`scripts/lib/release-evidence-gaps.json`) and the static
+skip sites in test code.
+
+An item that did not execute is never PASS: it is NOT_RUN (not requested), MISSING (GitHub reports
+no run), PENDING or UNKNOWN. The verdict is READY only when every required item is PASS on a clean
+checkout at the reported commit; otherwise INCOMPLETE, or FAILED when something failed. Exit codes:
+0 READY, 1 FAILED, 2 INCOMPLETE, 3 the checkout moved while gates ran. A READY report authorises
+nothing — the script cannot deploy and `tests/ops/release-evidence.test.ts` fails if a deploy,
+push or workflow-dispatch command appears in it.
+
+### 10.2 CI runtime, reporting and failure evidence (P203)
+
+Measured on the green runs of `main` on 2026-10-08: `build-and-test` and `db-tests` take about 22
+minutes each — Browser E2E ~16 min, authenticated E2E ~10 min, database and authorization suites
+~5 min, Supabase stack start ~2 min — and `native-checks` about 75 seconds. Dependency installation is
+8-10 seconds, so no pnpm cache is configured; it would not pay for itself.
+
+- **Timeouts.** Every job has `timeout-minutes` (45 / 45 / 15, about twice the observed time).
+  `tests/config/ci-workflow-hardening.test.ts` requires it and also pins the job names (they are the
+  required status checks), the read-only default permission and a retention period on every artifact.
+- **Job summary.** Each of `build-and-test` and `db-tests` ends with a step, run even when the job
+  failed, that writes the slowest files per suite and **every Playwright test that passed only on a
+  retry** (`scripts/ci/test-summary.mjs`, fed by Vitest JUnit and Playwright JSON under `ci-results/`).
+  CI allows two retries, so a flaky test is green; this summary is the only place that records it. It
+  reports and never gates.
+- **Failure evidence.** A failed `db-tests` uploads redacted logs of every Supabase container for seven
+  days (`scripts/ci/collect-diagnostics.mjs`) before the stack is stopped. The generated erasure-registry
+  credentials are masked before they reach any later step.
+- **REST readiness.** After the PostgREST restart the job polls REST through the gateway instead of
+  sleeping; a gateway that kept the old upstream is restarted.
+
+Not changed, deliberately: the two long jobs still run serially inside one job each. Sharding Browser
+E2E would shorten wall time but needs the three required check names preserved by an aggregating job;
+that is a separate change (recommended in the P203 report), not a side effect of this one.
 
 ## 11. CI coverage inventory (P130-28/P139)
 
