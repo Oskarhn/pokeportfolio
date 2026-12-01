@@ -23,3 +23,11 @@ was verified on Android and what remains to be tested on iOS.
 The search capture uses an earlier UI. For the exercise behind it, see the
 [Android Price Check record](mobile/P169_NATIVE_PRICE_CHECK.md). For large text, dark and light
 appearance, and missing-value cases, see the [device review](mobile/P179_OWNER_UI_REVIEW.md).
+
+## Collection gallery candidate
+
+This capture is from the React Native app running on an Android 16 emulator with synthetic holdings.
+It shows the local candidate with the collection gallery, a fixed toolbar and the list and sort
+buttons. The screenshots above record earlier Android builds.
+
+<a href="images/android-collection-candidate.webp"><img src="images/android-collection-candidate.webp" width="280" alt="Android app collection gallery with three columns of card artwork, holding prices and native navigation"></a>
