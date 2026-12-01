@@ -3,19 +3,32 @@ import { installFakeSession } from './support/fake-session'
 
 test('catalog distinguishes lookup failure from a missing NOK market price', async ({ page }) => {
   await installFakeSession(page)
-  const cardId = '11111111-4444-4444-8444-111111111111'
   let calls = 0
   let finishFirstLookup!: () => void
   const firstLookup = new Promise<void>((resolve) => {
     finishFirstLookup = resolve
   })
-  await page.route('http://127.0.0.1:54321/**', async (route) => {
-    const path = new URL(route.request().url()).pathname
-    if (path.endsWith('/search_cards')) {
-      await route.fulfill({
-        json: [
+  await page.exposeFunction('p214PriceLookupStatus', async () => {
+    calls += 1
+    if (calls !== 1) return 200
+    await firstLookup
+    return 503
+  })
+  // Stub the placeholder backend at the fetch boundary. WebKit performs the
+  // real CORS preflight before Playwright can intercept the authenticated POST.
+  await page.addInitScript(() => {
+    const fetchOriginal = window.fetch.bind(window)
+    const testWindow = window as typeof window & { p214PriceLookupStatus?: () => Promise<number> }
+    window.fetch = async (input, init) => {
+      const url = new URL(
+        input instanceof Request ? input.url : String(input),
+        window.location.href,
+      )
+      if (url.origin !== 'http://127.0.0.1:54321') return fetchOriginal(input, init)
+      if (url.pathname === '/rest/v1/rpc/search_cards') {
+        return Response.json([
           {
-            card_id: cardId,
+            card_id: '11111111-4444-4444-8444-111111111111',
             name: 'Fauxosaur EX',
             local_id: '049',
             set_id: '22222222-4444-4444-8444-222222222222',
@@ -24,18 +37,17 @@ test('catalog distinguishes lookup failure from a missing NOK market price', asy
             variant_count: 2,
             total_count: 1,
           },
-        ],
-      })
-    } else if (path.endsWith('/search-prices')) {
-      calls += 1
-      if (calls === 1) {
-        await firstLookup
-        await route.fulfill({ status: 503, json: { ok: false } })
-      } else {
-        await route.fulfill({ json: { ok: true, results: [] } })
+        ])
       }
-    } else {
-      await route.fulfill({ status: 404, json: {} })
+      if (url.pathname === '/functions/v1/search-prices') {
+        const statusForLookup = testWindow.p214PriceLookupStatus
+        if (!statusForLookup) throw new Error('Missing price lookup fixture')
+        const status = await statusForLookup()
+        return status === 200
+          ? Response.json({ ok: true, results: [] })
+          : Response.json({ ok: false }, { status })
+      }
+      return Response.json({}, { status: 404 })
     }
   })
 
