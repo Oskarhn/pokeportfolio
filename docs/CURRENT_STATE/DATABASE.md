@@ -1,26 +1,24 @@
 # Database — current state
 
-Authority: this file for current migration counts and why they diverge; `docs/DATA_MODEL.md` for
-schema/ownership/lifecycle rules (unchanged, durable); `docs/DEVELOPMENT.md` for migration process
-rules; `docs/RESTORE_RUNBOOK.md` for restore (never a plain `psql` replay).
+Use this page to compare migration counts from releases and candidates. The
+[data model](../DATA_MODEL.md) describes ownership and schema rules.
+[Development](../DEVELOPMENT.md) covers applying migrations and the [restore runbook](../RESTORE_RUNBOOK.md)
+covers recovery and promotion.
 
 ## Released
 
-**104 migrations**, applied and hosted on `pokeportfolio-dev`, 0 pending. Verified via the
-Supabase MCP connector's `list_migrations` (P159) ending at
-`20260916121000_p138_sale_idempotency_payload_equivalence`, matching the released `main` tree at
-`d8682e0`.
+The P197 rollout applied migrations 105–114. The last recorded hosted count is **114**, with
+`20261002140020_p191_privilege_baseline` last. The old web release at `d8682e0` was built against
+DB104 and remains the recorded production frontend.
+See the [backend rollout](../release/P197_PRODUCTION_BACKEND_ROLLOUT.md) and
+[handover](../../HANDOVER.md).
 
-The primary checkout's on-disk `supabase/migrations/` currently shows 102 files — this is because
-its local `main` branch is 3 commits **behind** `origin/main` (unfetched, not diverged; see
-`HANDOVER.md` §3), not because the released count changed. Always check `origin/main` or a
-worktree checked out at `d8682e0`, not the primary checkout's working tree, for the real released
-count.
+The branch table below uses 104 as the historical starting count. Verify the migration list
+against the exact commit or database you are working with.
 
-## Local candidates — migration counts genuinely diverge
+## Migration counts in the historical candidate branches
 
-None of the branches below has integrated another's migrations, so their counts are not
-comparable as "the" local state — each is 104 (released) plus whatever that branch alone added:
+Each row shows the count for that branch at the time of the comparison. The last column gives the changes over the earlier DB104 release.
 
 | Branch | Local count | What it added over 104 |
 |---|---|---|
@@ -43,9 +41,9 @@ comparable as "the" local state — each is 104 (released) plus whatever that br
 merge the specific branches you intend to release together and count the result — don't infer it
 from this table.
 
-## Decision-ID numbering has also diverged across these branches
+## Decision IDs used by those candidate branches
 
-`docs/DECISIONS.md` on `main` ends at **D-133**. Several unmerged branches continued the sequence
+At the earlier comparison point, `docs/DECISIONS.md` on `main` ended at **D-133**. Several unmerged branches continued the sequence
 differently:
 
 - `fix/p157-safe-exact-export-pipeline`: next sequential id, **D-134**.
@@ -82,9 +80,8 @@ the P152/P156 SQL re-timestamped after `20260926120000` (they had never been app
 
 Verified on a fresh isolated stack: all 107 apply from an empty database (twice, once more by
 `supabase db reset`), `scripts/grant-audit.sql` passes, and the hostile-grants convergence step
-passes. The hosted project is still at 104; applying 105–107 there is an owner-gated release step
-(`pnpm db:backup` printing `BACKUP COMPLETE` first). P165 measured the released frontend against
-DB 106: compatible.
+passes. The hosted project was still at DB104 during that rehearsal. P165 tested the released frontend
+against DB106 and found it compatible. P197 later applied the integrated migrations through DB114.
 
 Edge Functions changed relative to released (deploy later, in this order after the migrations):
 `search-prices` (+ new `_shared/price-observations.ts`) and `_shared/tcgdex.ts`, which `ingest-prices`

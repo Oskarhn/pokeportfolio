@@ -1,28 +1,17 @@
 # Git publication plan
 
-Authority: this file for the publication state (what is pushed, where, under which visibility policy)
-and the GitHub settings recommended before a `main` merge.
-`docs/GIT_WORKFLOW.md` §13 for the standing push rule; `docs/DECISIONS.md` D-190 for the decision.
-`docs/CURRENT_STATE/BRANCH_PRUNING_PLAN.md` for the branch-by-branch classification;
-`docs/release/P188_INTEGRATION_MATRIX.md` for what the candidate contains and why.
-
-Repository visibility: **`PUBLIC_BY_OWNER_CHOICE`** (D-190, 2026-10-02). Intentional; not a blocker and
-not a warning. Earlier reports that call public visibility a contradiction or a reason not to push are
-historical and superseded by this file.
+Use this record for the P190 publication plan and later branch protection changes.
+The [handover](../../HANDOVER.md) tracks releases. The [Git workflow](../GIT_WORKFLOW.md) §13
+governs pushes. [D-190](../DECISIONS.md) records the owner's decision to make the repository public.
 
 ## 1. Current repository state
 
-| Fact | Value |
-|---|---|
-| Visibility | `PUBLIC_BY_OWNER_CHOICE` |
-| Default branch | `main`; `origin/main` = `d8682e047b757f63673a63ac8185a4806d68cb98` (released, = Production) |
-| Development RC branch | `release/p190-cross-platform-development-rc` (pushed 2026-10-02; draft PR into `main`; **development RC, do not merge/deploy yet**) |
-| Branch protection on `main` | none |
-| Repository rulesets | none |
-| PR #112 (`fix/p142-ci-gated-production-deploy`) | `SUPERSEDED_BY_P163`; P163 is contained in the P190 line |
+GitHub reports `main` as the default branch and the repository as public by owner choice.
+P194 integrated the P190 development line through PR #113. P203's local-target guard has since
+merged through PR #130. The recorded production frontend SHA remains `d8682e0`.
 
-Live PR, run and SHA figures for the RC branch belong to `docs/PROJECT_STATE.json` and the PR itself,
-not to this paragraph; re-verify with `gh` before relying on them.
+P193 recorded branch protection and required CI. Verify settings and exact SHAs in GitHub before
+a release. The plan below describes the earlier candidate state.
 
 ## 2. The release-candidate line
 

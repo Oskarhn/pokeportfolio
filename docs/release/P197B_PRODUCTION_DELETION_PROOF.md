@@ -1,11 +1,8 @@
 # P197B — Production account-deletion and restore-safety proof (2026-10-09)
 
-`STATUS=P197B_COMPLETE` · `READY_FOR_P198_FRONTEND_RELEASE=yes` (eligible to begin; **nothing is deployed**) · Production
-frontend unchanged (`d8682e047b757f63673a63ac8185a4806d68cb98`) · tooling merged in PR #124 (`8f982ae`) and PR #125
-(`6eadd33`), required checks `build-and-test`, `db-tests`, `native-checks` green on both.
+P197B verified one production deletion using a synthetic non-admin account and checked that a restore reapplied the erasure. The run left the frontend on `d8682e047b757f63673a63ac8185a4806d68cb98`. Its verdict was `STATUS=P197B_COMPLETE` and `READY_FOR_P198_FRONTEND_RELEASE=yes`. Eligibility did not deploy the frontend.
 
-Metadata only. No credential, token, key, registry export, backup content, e-mail address or other personal data appears in
-this repository. The synthetic account is referred to by the first eight hex characters of its id (`4109f35e`).
+PR #124 (`8f982ae`) and PR #125 (`6eadd33`) supplied the tooling. The `build-and-test`, `db-tests` and `native-checks` jobs passed on both. This record uses metadata only. It identifies the synthetic account by the first eight characters of its ID (`4109f35e`) and includes no credentials, registry export, backup contents or personal data.
 
 ## 1. What was proven, and how strongly
 

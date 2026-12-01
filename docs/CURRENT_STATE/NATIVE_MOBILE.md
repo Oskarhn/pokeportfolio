@@ -1,15 +1,18 @@
 # Native mobile — current state
 
-Authority: this file for current status; `HANDOVER.md` §9 for the one-paragraph summary;
-`docs/PROJECT_STATE.json` → `local_candidates.native_integrated` /
-`local_candidates.native_financial_writes` for machine-readable pointers.
+The [native package](../../apps/mobile-spike/README.md) contains the React Native and Expo app.
+Use [handover §9](../../HANDOVER.md#9-native-mobile) for the short status and the
+[build profiles](../mobile/BUILD_CONFIGURATION_PROFILES.md) when preparing a local or signed build.
 
 ## What exists
 
-A React Native/Expo native app track, built up across a long, mostly-linear chain of local
-prompts. **Nothing in this track has been merged to `main` or released.** It was built in local git
-worktrees (one per prompt) and, from P190, is published on the development release-candidate branch
-`release/p190-cross-platform-development-rc` (see `GIT_PUBLICATION_PLAN.md`).
+The P190 cross-platform line brought the native app into main through PR #113. Android release
+builds have run against an isolated stack on an emulator. The iOS JavaScript bundle and source
+configuration were checked in P187. Xcode build and Apple device verification remain open in the
+recorded evidence. See the [merge record](../release/P194_MAIN_MERGE.md) and
+[iOS runbook](../mobile/IOS_BUILD_AND_DEVICE_RUNBOOK.md).
+
+The table records what each stage proved at the time. Use it to trace changes and device evidence.
 
 | Branch (worktree) | Prompt | What it added |
 |---|---|---|
@@ -36,7 +39,7 @@ Lineage: `P173 → P175 → P177 → P178 → P179 → P180 → P181 → P182 �
 previous one's tip; ancestry confirmed via `git merge-base --is-ancestor` in each phase's own
 report). None of these branches is merged or pushed.
 
-## P188 (current tip): the native line now sits on the integrated web line
+## P188 cross-platform candidate
 
 `release/p188-cross-platform-rc` carries P186 + P187 (history rebuilt without an attribution trailer,
 tree-identical) and the web candidates the native line never had (P164, P163, P165; matrix
@@ -57,7 +60,7 @@ signing from the build environment and fails closed. Nothing real is committed; 
 (Profile → Delete account, the same backend contract as the web app; `docs/release/P189_ACCOUNT_DELETION.md`) and is
 not in the P188 line.
 
-## What is NOT verified (as of P187, the current tip; P181-era gaps still apply unless noted)
+## Device checks still open in the recorded evidence
 
 - **P187 / iOS:** nothing has been compiled or run on Apple platforms. Open, in this order: ONNX Runtime `install()` under the New Architecture (R1), ML Kit pulls five script pods (binary size, R2), Keychain survives uninstall (R3), ATS for a LAN backend (R7). Status labels: `IOS_SOURCE_READY` / `IOS_CONFIG_READY` / `IOS_JS_BUNDLE_READY` yes; `IOS_PREBUILD_READY` partial (Linux-generated, Windows blocked); `IOS_MAC_BUILD_REQUIRED` yes; `IOS_RUNTIME_VERIFIED` **no** ([risks](../mobile/P187_IOS_READINESS.md#10-risks-the-first-mac-build-must-answer)).
 

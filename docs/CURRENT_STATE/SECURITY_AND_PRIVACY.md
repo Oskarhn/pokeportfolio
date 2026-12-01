@@ -1,31 +1,34 @@
 # Security and privacy — current state
 
-Authority: this file for current open findings and account-deletion status;
-`docs/SECURITY.md` for the durable trust-boundary model, RLS/invite rules (unchanged);
-`docs/release/P188_INTEGRATION_MATRIX.md` §8 for the P130 findings relevant to the release.
-There is no `docs/PRIVACY.md` in this repository yet; the deletion data scope is `docs/security/P189_DELETION_DATA_MAP.md`.
+This page records the security issues and privacy checks relevant to the recorded release.
+The [security model](../SECURITY.md) defines the access boundaries. The
+[deletion data map](../security/P189_DELETION_DATA_MAP.md) explains what an account deletion covers.
 
 ## Open findings in the RELEASED product (Production, `d8682e0`)
 
-- **P130-19** — client `Number(bigint)` on money-write paths. **Fixed in the P188 candidate** (P146/P149
-  via the P164 merge); still OPEN in Production until that line is released.
-- **P130-08** — no enforced CI/deploy gate. The gated job is **in the P188 candidate**; closed only
-  after the owner's Cloudflare action and secrets. `docs/CURRENT_STATE/RELEASE_AND_DEPLOYMENT.md`.
-- **GitHub Actions variable `VITE_SUPABASE_URL` is secret-key-shaped**, not yet rotated/corrected.
-- **Repository is PUBLIC**, contradicting `CLAUDE.md`. 24 remote branches on it carry
-  attribution trailers in their commit messages (matrix §6); unchanged and not rewritten.
+- **P130-19** concerns client `Number(bigint)` on money writes. The fix is in the integrated
+  development line through P164 and P188. The recorded production web SHA still predates that fix.
+- **P130-08** concerned a missing enforced deployment gate. P193 recorded the required CI checks
+  and manual release workflow. The [release checklist](../release/PRODUCTION_RELEASE_CHECKLIST.md)
+  still requires verification of the settings and CI evidence for the specific release.
+- The P197 checklist records the legacy secret-shaped environment value as resolved and the
+  replacement environment entries as present. See the dated evidence in the
+  [release checklist](../release/PRODUCTION_RELEASE_CHECKLIST.md#p197-evidence-2026-10-04--backend).
+- The repository is public by owner choice (D-190). The older [integration audit](../release/P188_INTEGRATION_MATRIX.md)
+  records the branch-history findings at the time of that audit.
 
 ## P130 items taken up in P191 (development RC, PR #113)
 
 Record: [docs/security/P191_SECURITY_BOUNDARY_CLOSURE.md](../security/P191_SECURITY_BOUNDARY_CLOSURE.md); decision D-191.
-Code-side only — none of it is in Production, and the hosted database still has 104 migrations.
+This is the original P191 review. P197 later applied the database portion on the hosted project.
+The recorded web build still predates the integrated frontend changes.
 
 - **P130-13** direct-edit ledger grants — **CLOSED in the RC**: a write gate trigger on the five ledger
   tables refuses direct client writes; ten INVOKER writers announce themselves; grants unchanged.
 - **P130-14** private `sealed_products` id oracle / pin — **CLOSED in the RC** (ownership trigger; `id`
   no longer client-insertable).
 - **P130-20** password change — **OWNER_ACTION_REQUIRED**: local `secure_password_change = true`, tested;
-  enable it (and "require current password") on the hosted project.
+  at the time, it still needed to be enabled on the hosted project. P195 subsequently recorded both hosted Auth settings as enabled.
 - **P130-26** raw technical errors — **CLOSED** (closed vocabulary; static audits web + native).
 - **P130-29/-30** CI and model supply chain — **PARTIALLY_CLOSED**: runners/pnpm pinned, bounded model
   download, Android ONNX runtime was floating (`latest.integration`) and is pinned, `onnxruntime-node`

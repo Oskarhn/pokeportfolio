@@ -1,7 +1,6 @@
 # Main and Production policy (P193)
 
-`STATUS=IMPLEMENTED` — the workflow split, the tests, GitHub `main` protection and the Cloudflare change
-in §4 were applied and read back. Nothing was released.
+P193 put CI and deployment on separate paths. It applied and read back the workflow change, GitHub branch protection and the Cloudflare Pages setting in §4. The verification did not release a build. Use the [production release checklist](PRODUCTION_RELEASE_CHECKLIST.md) when preparing a real deploy.
 
 ## 1. The rule
 

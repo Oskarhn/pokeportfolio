@@ -1,12 +1,8 @@
 # P197 — Production backend rollout (2026-10-04)
 
-`STATUS=PARTIAL_P197_BACKEND_ROLLED_OUT_AUTHENTICATED_PROOFS_OWNER_PENDING` · rollout source `main` =
-`7f2d691c78c9dd6b473dff09a153bfa3518eabb0` (CI on that exact SHA: build-and-test, db-tests, native-checks all
-success, run 37198818541) · **Production frontend not changed** (`d8682e047b757f63673a63ac8185a4806d68cb98`, read
-before and after) · `deploy-production.yml` was not run.
+P197 applied migrations 105–114 and updated the production Edge Functions on October 4, 2026. The web frontend stayed at `d8682e047b757f63673a63ac8185a4806d68cb98` before and after the work. The web deployment workflow did not run.
 
-Target state reached: **database 104 → 114, current-main Edge Functions deployed, old web frontend unchanged.** Metadata
-only below; no secret, token, backup content or registry export appears in this repository.
+The source commit was `7f2d691c78c9dd6b473dff09a153bfa3518eabb0`. Run 37198818541 passed `build-and-test`, `db-tests` and `native-checks` on that SHA. The authenticated checks were still owner-pending at the end of this rollout (`STATUS=PARTIAL_P197_BACKEND_ROLLED_OUT_AUTHENTICATED_PROOFS_OWNER_PENDING`). See [P197B](P197B_PRODUCTION_DELETION_PROOF.md) for the later proof. This record includes metadata and keeps credentials, backups and registry exports private.
 
 ## 1. State before mutation (read-only)
 

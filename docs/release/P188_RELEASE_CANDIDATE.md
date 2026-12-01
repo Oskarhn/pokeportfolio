@@ -1,9 +1,6 @@
 # P188 release candidate
 
-Authority: this file for what the local release candidate is, how it was verified, what the owner
-must do before it can ship, and what it deliberately does not claim.
-`docs/release/P188_INTEGRATION_MATRIX.md` for the per-branch audit,
-`docs/mobile/BUILD_CONFIGURATION_PROFILES.md` for the native build profiles.
+P188 integrated the web and native release work in a local candidate. This record gives the exact build, test evidence and remaining release gates from that review. The [integration matrix](P188_INTEGRATION_MATRIX.md) traces individual branches. The [build profiles](../mobile/BUILD_CONFIGURATION_PROFILES.md) describe how the native builds were configured. See [handover](../../HANDOVER.md) for subsequent deployment status.
 
 ```text
 RELEASED_MAIN = d8682e047b757f63673a63ac8185a4806d68cb98   (Production serves this)
