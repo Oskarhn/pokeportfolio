@@ -109,8 +109,9 @@ denormalized from `card_sets.language` (the same technique `user_id` uses on use
 tables), with a trigger asserting it never drifts from the parent.
 
 **`is_active` and `last_seen_at` exist so an upstream deletion never destroys internal identity**
-(M5 prompt §19). A card or set TCGdex stops listing is deactivated on its next sync, never deleted —
-a holding referencing a deactivated variant stays valid, it just stops appearing in search.
+(M5 prompt §19). An upstream listing can be incomplete. Sync preserves existing entries when the
+provider omits them. Verified retirement can mark an entry inactive while preserving its UUID, so
+holdings referencing that variant stay valid and the retired entry stops appearing in search.
 
 ### 3.2 Language and international identity
 

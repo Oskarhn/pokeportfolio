@@ -133,9 +133,10 @@ subtype, size)` keys, and writes one `catalog_sync_runs` row per attempt. `scrip
 run-catalog-sync.mjs` drives it set-by-set with a pause and jitter between calls and capped
 retries with backoff on transient failure — see DEVELOPMENT.md for the exact command. A set is a
 safe unit of work against Supabase's Edge Function wall-clock budget (the largest observed set is
-~450 cards; at concurrency 5 that is comfortably under a minute). Idempotent by construction:
-re-running a set changes only `last_seen_at`. A card TCGdex stops listing for a set is marked
-`is_active = false`, never deleted — DATA_MODEL.md §3.1.
+~450 cards; at concurrency 5 that is comfortably under a minute). Each distinct listed card is
+fetched once and upserted by its existing identity. A failed or omitted detail leaves the existing
+row alone. [Market integrity operator notes](reliability/P214_MARKET_INTEGRITY.md) describe how
+to review omissions and suspected duplicates before a verified retirement.
 
 ### Failure strategy
 
