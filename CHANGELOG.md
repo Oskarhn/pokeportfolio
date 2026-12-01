@@ -23,6 +23,15 @@ CI configuration only; no application, schema or Production change.
 
 - `build-and-test` is now an aggregator over `static-checks` and three Browser E2E shards; `db-tests` an aggregator over `db-suites` and `authenticated-e2e` (own stack, own runner). The required check names, the secret scan, redaction, retention and failure diagnostics are unchanged; an aggregator fails unless every needed job succeeded (`scripts/ci/require-jobs.mjs`).
 
+### Fixed — 2026-10-09 — Realistic-data layout and accessibility, WebKit coverage, flakes (P210)
+
+- A 15-digit total no longer pushes Home and Portfolio sideways on a 320 px phone; voided purchases and
+  history entries are no longer faded below AA contrast; the "Voided" badge can no longer be truncated
+  away by a long retailer name; the Home chart's attribution link is out of the tab order inside its
+  `aria-hidden` container.
+- Test infrastructure: WebKit coverage for the route matrix (desktop WebKit and iPhone), a realistic-data
+  suite, a lazy build-artifact read in the graded-layout spec, and three deterministic flake fixes.
+
 ### Changed — 2026-10-09 — Frontend quality pass: states, shell, mobile inputs, native sheet (P202)
 
 Not deployed. Web only unless stated; Production unchanged.
