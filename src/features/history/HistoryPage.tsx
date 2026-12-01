@@ -91,7 +91,7 @@ export function HistoryPage() {
                 },
               })
             }}
-            className={`min-h-9 flex-1 whitespace-nowrap rounded-md text-sm font-medium transition-colors ${
+            className={`min-h-9 flex-1 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors ${
               kind === filter.value
                 ? 'bg-slate-800 text-slate-100'
                 : 'text-slate-400 hover:text-slate-200'
@@ -176,7 +176,9 @@ function HistoryEventRow({ event }: { event: HistoryEvent }) {
         {...target}
         className={`block rounded-lg border p-3 hover:bg-slate-800/40 ${
           event.status === 'voided'
-            ? 'border-dashed border-slate-800 opacity-70'
+            ? // Not faded (P210): opacity-70 put the secondary text under WCAG AA contrast. The
+              // dashed border and the "Voided" badge carry the state.
+              'border-dashed border-slate-800'
             : 'border-slate-800'
         }`}
       >

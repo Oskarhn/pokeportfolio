@@ -1,3 +1,9 @@
+import {
+  PageLoading,
+  PageUnavailable,
+  BACK_LINK_CLASS,
+  unavailableMessage,
+} from '../../ui/PageState'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -64,10 +70,20 @@ export function PurchaseEditPage() {
   })
 
   if (detail.isLoading) {
-    return <p className="py-8 text-center text-sm text-slate-500">Loading…</p>
+    return <PageLoading label="Loading purchase" />
   }
-  if (!detail.data) {
-    return <p className="py-8 text-center text-sm text-slate-400">Purchase not found.</p>
+  if (detail.isError || !detail.data) {
+    return (
+      <PageUnavailable
+        title="Edit purchase"
+        message={unavailableMessage('That purchase', detail.isError)}
+        onRetry={detail.isError ? () => void detail.refetch() : undefined}
+      >
+        <Link to="/purchases" className={BACK_LINK_CLASS}>
+          Back to purchases
+        </Link>
+      </PageUnavailable>
+    )
   }
   if (detail.data.purchase.voidedAt) {
     return (
@@ -355,7 +371,7 @@ function PurchaseEditForm({ purchaseId, detail }: { purchaseId: string; detail: 
             setNotes(event.target.value)
           }}
           rows={2}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus-visible:border-sky-500"
+          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-base md:text-sm text-slate-100 outline-none focus-visible:border-sky-500"
         />
       </div>
 
