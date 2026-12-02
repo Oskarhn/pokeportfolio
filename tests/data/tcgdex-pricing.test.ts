@@ -469,3 +469,84 @@ describe('fetchCardPricing — a price a JS number cannot carry exactly is absen
     },
   )
 })
+
+describe('P214 — provider ambiguity and malformed observations', () => {
+  it('withholds prices for the two indistinguishable unstamped reverse entries observed on sve-001', async () => {
+    // Minimal projection of the public EN detail. The two reverse entries had different
+    // embedded prices (including explicit zero) and neither had a subtype.
+    mockFetchOnce({
+      id: 'sve-001',
+      variants_detailed: [
+        { type: 'normal', pricing: { cardmarket: { unit: 'EUR', trend: 0.07 } } },
+        { type: 'reverse', pricing: { cardmarket: { unit: 'EUR', trend: 0.26 } } },
+        {
+          type: 'reverse',
+          pricing: {
+            cardmarket: { unit: 'EUR', trend: 0 },
+            tcgplayer: { unit: 'USD', 'reverse-holofoil': {} },
+          },
+        },
+        { type: 'reverse', stamp: ['professor-program'] },
+      ],
+    })
+    const { variants } = await fetchCardPricing('en', 'sve-001')
+    expect(variants[0]?.cardmarket?.valueMinor).toBe(7n)
+    expect(variants.slice(1).map((v) => [v.cardmarket, v.tcgplayer])).toEqual([
+      [null, null],
+      [null, null],
+      [null, null],
+    ])
+  })
+
+  it('detects reordered multi-stamp collisions without changing the stored spelling', async () => {
+    // Synthetic. Multi-stamp reorder was not observed in the public sample.
+    const entries = [
+      { type: 'holo', stamp: ['a', 'b'], pricing: { cardmarket: { trend: 20 } } },
+      { type: 'holo', stamp: ['b', 'a'], pricing: { cardmarket: { trend: 30 } } },
+    ]
+    for (const ordered of [entries, [...entries].reverse()]) {
+      mockFetchOnce({ id: 'test', variants_detailed: ordered })
+      const { variants } = await fetchCardPricing('en', 'test')
+      expect(variants.map((v) => v.stamp)).toEqual(ordered.map((v) => v.stamp.join('+')))
+      expect(variants.every((v) => v.cardmarket === null && v.tcgplayer === null)).toBe(true)
+    }
+  })
+
+  it('skips a negative field and preserves a plausible high fallback value', async () => {
+    mockFetchOnce({
+      id: 'test',
+      variants_detailed: [{ type: 'normal' }],
+      pricing: { cardmarket: { unit: 'EUR', trend: -1, avg30: 12000 } },
+    })
+    const { variants } = await fetchCardPricing('en', 'test')
+    expect(variants[0]?.cardmarket).toMatchObject({ priceKind: 'cm_avg30', valueMinor: 1200000n })
+  })
+
+  it('refuses contradictory currency and duplicate finish buckets', async () => {
+    mockFetchOnce({
+      id: 'test',
+      variants_detailed: [
+        {
+          type: 'holo',
+          pricing: {
+            cardmarket: { unit: 'USD', trend: 30 },
+            tcgplayer: {
+              unit: 'USD',
+              holofoil: { marketPrice: 80 },
+              '1st-edition-holofoil': { marketPrice: 800 },
+            },
+          },
+        },
+      ],
+    })
+    const { variants } = await fetchCardPricing('en', 'test')
+    expect(variants[0]).toMatchObject({ cardmarket: null, tcgplayer: null })
+  })
+
+  it('rejects a response for a different card', async () => {
+    mockFetchOnce({ id: 'other-card' })
+    await expect(fetchCardPricing('en', 'requested-card')).rejects.toThrow(
+      'card detail id does not match the request',
+    )
+  })
+})

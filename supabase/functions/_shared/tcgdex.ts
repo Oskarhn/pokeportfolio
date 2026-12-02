@@ -294,7 +294,7 @@ function toMinorUnits(value: number): bigint {
  * honest "no price" — rather than rounded into a wrong one.
  */
 function asFiniteNumber(value: unknown): number | null {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return null
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null
   return Math.abs(Math.round(value * 100)) <= Number.MAX_SAFE_INTEGER ? value : null
 }
 
@@ -357,10 +357,11 @@ interface VariantKey {
   size: 'standard' | 'oversized'
 }
 
-function sameVariant(a: VariantKey, b: VariantKey): boolean {
-  return (
-    a.finish === b.finish && a.stamp === b.stamp && a.subtype === b.subtype && a.size === b.size
-  )
+// Group possible collisions without changing the stored identity. Callers still match the
+// original stamp spelling and order against existing catalog rows.
+function variantCollisionKey(variant: VariantKey): string {
+  const stamps = variant.stamp === '' ? [] : variant.stamp.split('+').sort()
+  return JSON.stringify([variant.finish, stamps, variant.subtype, variant.size])
 }
 
 /**
@@ -384,48 +385,57 @@ function mapCardPricing(
   const finishCounts = new Map<CardFinish, number>()
   for (const v of declaredVariants)
     finishCounts.set(v.finish, (finishCounts.get(v.finish) ?? 0) + 1)
+  const declaredCounts = new Map<string, number>()
+  for (const variant of declaredVariants) {
+    const key = variantCollisionKey(variant)
+    declaredCounts.set(key, (declaredCounts.get(key) ?? 0) + 1)
+  }
   const nonNormalFinishes = new Set(
     declaredVariants.filter((v) => v.finish !== 'normal').map((v) => v.finish),
   )
 
-  return declaredVariants.map((variant) => {
-    // 1. Embedded per-variant pricing, matched by the exact structural key TCGdex itself declared
-    //    this variant with — never variantId/product-id (D-034). Preferred whenever present.
-    const detailedEntry = detailedRaw.find((entry) => {
-      const record = asRecord(entry)
-      if (!record) return false
-      const type = asString(record.type)
-      if (!type) return false
-      const stampArray = Array.isArray(record.stamp)
-        ? record.stamp.filter((s): s is string => typeof s === 'string')
-        : []
-      const key: VariantKey = {
-        finish: mapFinish(type),
-        stamp: stampArray.length > 0 ? stampArray.join('+') : '',
-        subtype: asString(record.subtype) ?? '',
-        size: mapSize(asString(record.size)),
-      }
-      return sameVariant(key, variant)
+  const embeddedByIdentity = new Map<string, Record<string, unknown>>()
+  for (const entry of detailedRaw) {
+    const record = asRecord(entry)
+    const type = record ? asString(record.type) : null
+    if (!record || !type) continue
+    const embedded = asRecord(record.pricing)
+    if (!embedded) continue
+    const stampArray = Array.isArray(record.stamp)
+      ? record.stamp.filter((stamp): stamp is string => typeof stamp === 'string')
+      : []
+    const key = variantCollisionKey({
+      finish: mapFinish(type),
+      stamp: stampArray.join('+'),
+      subtype: asString(record.subtype) ?? '',
+      size: mapSize(asString(record.size)),
     })
-    const embeddedPricing = detailedEntry ? asRecord(asRecord(detailedEntry)!.pricing) : null
+    embeddedByIdentity.set(key, embedded)
+  }
 
+  return declaredVariants.map((variant) => {
+    const identity = variantCollisionKey(variant)
+    // A duplicated structural identity cannot safely use either an embedded or card-level price.
+    if (declaredCounts.get(identity) !== 1) {
+      return { ...variant, cardmarket: null, tcgplayer: null }
+    }
+
+    const embeddedPricing = embeddedByIdentity.get(identity)
     if (embeddedPricing) {
       const cm = asRecord(embeddedPricing.cardmarket)
       const tp = asRecord(embeddedPricing.tcgplayer)
-      const cardmarket = cm ? pickCardmarketCandidate(cm, asString(cm.updated)) : null
+      const cardmarket =
+        cm && (cm.unit === undefined || cm.unit === 'EUR')
+          ? pickCardmarketCandidate(cm, asString(cm.updated))
+          : null
       let tcgplayer: PriceCandidate | null = null
-      if (tp) {
-        // Embedded tcgplayer pricing is itself keyed by finish bucket (mirrors the top-level
-        // shape) — take the bucket matching this variant's own finish; a variant-scoped embedded
-        // object naming a different finish than itself is not evidence for anything.
-        const updated = asString(tp.updated)
-        for (const [key, value] of Object.entries(tp)) {
-          if (key === 'updated' || key === 'unit') continue
-          const bucket = asRecord(value)
-          if (bucket && bucketKeyToFinish(key) === variant.finish) {
-            tcgplayer = pickTcgplayerCandidate(bucket, updated)
-            break
-          }
+      if (tp && (tp.unit === undefined || tp.unit === 'USD')) {
+        const matchingKeys = Object.keys(tp).filter(
+          (key) => bucketKeyToFinish(key) === variant.finish,
+        )
+        if (matchingKeys.length === 1) {
+          const bucket = asRecord(tp[matchingKeys[0]!])
+          if (bucket) tcgplayer = pickTcgplayerCandidate(bucket, asString(tp.updated))
         }
       }
       if (cardmarket || tcgplayer) {
@@ -438,7 +448,7 @@ function mapCardPricing(
 
     // 2. Card-level fallback — only when unambiguous.
     let cardmarket: PriceCandidate | null = null
-    if (topCardmarket) {
+    if (topCardmarket && (topCardmarket.unit === undefined || topCardmarket.unit === 'EUR')) {
       const updated = asString(topCardmarket.updated)
       if (variant.finish === 'normal' && (finishCounts.get('normal') ?? 0) === 1) {
         cardmarket = pickCardmarketCandidate(topCardmarket, updated)
@@ -458,7 +468,7 @@ function mapCardPricing(
     }
 
     let tcgplayer: PriceCandidate | null = null
-    if (topTcgplayer) {
+    if (topTcgplayer && (topTcgplayer.unit === undefined || topTcgplayer.unit === 'USD')) {
       const updated = asString(topTcgplayer.updated)
       const matchingKeys = Object.keys(topTcgplayer).filter(
         (key) => key !== 'updated' && key !== 'unit' && bucketKeyToFinish(key) === variant.finish,
@@ -480,7 +490,7 @@ export async function fetchCardPricing(
   const raw = asRecord(await fetchJson(`/${language}/cards/${encodeURIComponent(tcgdexCardId)}`))
   if (!raw) throw new TcgdexShapeError('card detail was not an object')
   const id = asString(raw.id)
-  if (!id) throw new TcgdexShapeError(`card detail missing id for ${tcgdexCardId}`)
+  if (id !== tcgdexCardId) throw new TcgdexShapeError('card detail id does not match the request')
 
   const detailedRaw = Array.isArray(raw.variants_detailed) ? raw.variants_detailed : []
   const declaredVariants: VariantKey[] =
@@ -511,7 +521,8 @@ export async function fetchCardDetail(
   const id = asString(raw.id)
   const localId = asString(raw.localId)
   const name = asString(raw.name)
-  if (!id || !localId || !name) {
+  if (id !== tcgdexCardId) throw new TcgdexShapeError('card detail id does not match the request')
+  if (!localId || !name) {
     throw new TcgdexShapeError(`card detail missing required fields for ${tcgdexCardId}`)
   }
 
